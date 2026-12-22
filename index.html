@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="peach" data-fx="on">
+<html lang="en" data-accent="lavender" data-fx="on">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta id="themeColorMeta" name="theme-color" content="#E07A5F" />
+  <meta id="themeColorMeta" name="theme-color" content="#8362E0" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -11,20 +11,20 @@
   <meta name="description" content="Cozy and fast Video Downloader for Pinterest, Instagram, Reels, Shorts, and direct video links." />
   <title>Video Downloader</title>
 
-  <!-- Dynamic PWA Manifest (updated live with theme) -->
-  <link id="manifestLink" rel="manifest" href="" />
+  <!-- PWA Manifest (uses hosted ./manifest.json on GitHub Pages; dynamic fallback on local file://) -->
+  <link id="manifestLink" rel="manifest" href="./manifest.json" />
 
-  <!-- Dynamic App Icons (updated live with theme) -->
+  <!-- Dynamic App Icons (Lavender default, updated live with theme) -->
   <link
     id="faviconLink"
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F4A58C'/%3E%3Cstop offset='100%25' stop-color='%23E07A5F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Crect x='11' y='13' width='42' height='38' rx='12' fill='white' fill-opacity='0.22' stroke='white' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cpath d='M32 19v19M23 30l9 9 9-9M20 45h24' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M48 11l1.4 3.4L53 16l-3.6 1.4L48 21l-1.4-3.6L43 16l3.6-1.6z' fill='%23FFF5D6'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23B298F9'/%3E%3Cstop offset='100%25' stop-color='%238362E0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Crect x='11' y='13' width='42' height='38' rx='12' fill='white' fill-opacity='0.22' stroke='white' stroke-opacity='0.48' stroke-width='1.5'/%3E%3Cpath d='M32 19v19M23 30l9 9 9-9M20 45h24' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M48 11l1.4 3.4L53 16l-3.6 1.4L48 21l-1.4-3.6L43 16l3.6-1.6z' fill='%23FFF5D6'/%3E%3C/svg%3E"
   />
   <link
     id="appleTouchIconLink"
     rel="apple-touch-icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F4A58C'/%3E%3Cstop offset='100%25' stop-color='%23E07A5F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='46' fill='url(%23g)'/%3E%3Crect x='30' y='36' width='120' height='108' rx='32' fill='white' fill-opacity='0.22' stroke='white' stroke-opacity='0.45' stroke-width='4'/%3E%3Cpath d='M90 54v52M64 84l26 26 26-26M56 126h68' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M136 30l4 9.5 10 4-10 4-4 9.5-4-9.5-10-4 10-4z' fill='%23FFF5D6'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23B298F9'/%3E%3Cstop offset='100%25' stop-color='%238362E0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='46' fill='url(%23g)'/%3E%3Crect x='30' y='36' width='120' height='108' rx='32' fill='white' fill-opacity='0.22' stroke='white' stroke-opacity='0.48' stroke-width='4'/%3E%3Cpath d='M90 54v52M64 84l26 26 26-26M56 126h68' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M136 30l4 9.5 10 4-10 4-4 9.5-4-9.5-10-4 10-4z' fill='%23FFF5D6'/%3E%3C/svg%3E"
   />
 
   <!-- Fonts -->
@@ -53,8 +53,7 @@
   <style>
     /* =====================================================================
        FULL-APP COZY THEME SYSTEM (6 COMPLETE LIGHT + DARK PALETTES = 12!)
-       Every surface, border, gradient, text, input, modal, badge, scrollbar
-       and ambient particle responds to the active theme.
+       Default: Lavender Dusk
        ===================================================================== */
 
     /* ---- 1. PEACH LATTE ---- */
@@ -204,7 +203,7 @@
       --warn: #F0C969;
     }
 
-    /* ---- 3. LAVENDER DUSK ---- */
+    /* ---- 3. LAVENDER DUSK (DEFAULT) ---- */
     [data-accent="lavender"] {
       --bg-base: #F6F1FF;
       --bg-mesh-1: rgba(186, 158, 255, 0.52);
@@ -858,15 +857,11 @@
         <!-- Custom Animated Video Downloader Logo -->
         <div class="logo-badge w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-white animate-float shrink-0 select-none">
           <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <!-- Soft video screen frame -->
             <rect x="5" y="7" width="26" height="22" rx="7" fill="white" fill-opacity="0.22" stroke="white" stroke-opacity="0.52" stroke-width="1.3"/>
-            <!-- Animated bouncing download arrow -->
             <g class="animate-arrow-bob">
               <path d="M18 11.2v10.5M13.2 17.5L18 22.3l4.8-4.8" stroke="white" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
             </g>
-            <!-- Tray bar -->
             <path d="M12.2 25.3h11.6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Tiny sparkle accent -->
             <path d="M29.2 4.4l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#FFF7DA"/>
           </svg>
         </div>
@@ -883,6 +878,22 @@
 
       <!-- Top-Right Action Icons -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Install App Button (automatically shows when browser supports PWA install) -->
+        <button
+          id="installAppBtn"
+          type="button"
+          title="Install App"
+          aria-label="Install Video Downloader App"
+          class="hidden theme-btn-accent btn-sheen px-2.5 sm:px-3 h-9 sm:h-10 rounded-2xl flex items-center gap-1 text-[11px] sm:text-xs font-extrabold whitespace-nowrap"
+        >
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" x2="12" y1="15" y2="3"/>
+          </svg>
+          <span>Install</span>
+        </button>
+
         <!-- Theme Studio Button -->
         <button
           id="accentToggleBtn"
@@ -1218,10 +1229,10 @@
           </div>
           <div>
             <h3 id="settingsTitle" class="t-primary text-base sm:text-lg font-extrabold leading-tight">
-              Backend API Settings
+              Server Settings
             </h3>
             <p id="serverStatusText" class="t-ok text-[11px] font-semibold">
-              Connected to your Render server
+              Built-in server active
             </p>
           </div>
         </div>
@@ -1236,22 +1247,22 @@
       </div>
 
       <p class="t-muted text-xs sm:text-sm leading-relaxed mb-4">
-        Your Render server is pre-connected by default, so this works on every phone automatically without pasting any link again.
+        The built-in server works automatically on every device. Leave the field below blank to keep using it, or paste a custom endpoint URL to override.
       </p>
 
       <div class="space-y-3 mb-5">
         <label for="backendUrlInput" class="t-secondary block text-xs font-bold">
-          Resolver Endpoint URL
+          Custom Endpoint URL <span class="t-muted font-medium">(Optional)</span>
         </label>
         <input
           id="backendUrlInput"
           type="url"
-          placeholder="https://video-downloader-ikdc.onrender.com/api/resolve"
+          placeholder="https://your-custom-server.com/api/resolve"
           class="theme-input w-full px-4 py-3 rounded-2xl text-xs sm:text-sm"
         />
         <div class="theme-card-soft p-3 rounded-2xl text-[11px] t-muted leading-relaxed">
           <span class="t-secondary font-bold block mb-0.5">Note:</span>
-          Free Render servers sleep after 15 min idle, so the first video can take 20–35 seconds to wake up.
+          Free servers sleep after 15 min idle, so the first video can take 20–35 seconds to wake up.
         </div>
       </div>
 
@@ -1268,7 +1279,7 @@
           type="button"
           class="theme-btn-accent btn-sheen px-5 py-2.5 rounded-xl text-sm font-bold"
         >
-          Save Endpoint
+          Save
         </button>
       </div>
     </div>
@@ -1325,15 +1336,15 @@
       const STORAGE_KEYS = {
         QUEUE: 'videodownloader_queue_v2',
         THEME: 'videodownloader_theme_v2',
-        ACCENT: 'videodownloader_accent_v2',
+        ACCENT: 'videodownloader_accent_v3',
         FX: 'videodownloader_fx_v1',
         API: 'videodownloader_api_v2',
       };
 
       const ACCENT_THEMES = [
+        { id: 'lavender', label: 'Lavender Dusk', c1: '#B298F9', c2: '#8362E0', bgL: '#F6F1FF', bgD: '#120E1F', sec: '#E682C1' },
         { id: 'peach', label: 'Peach Latte', c1: '#F3A287', c2: '#E07A5F', bgL: '#FFF5EC', bgD: '#19110E', sec: '#F2BA63' },
         { id: 'matcha', label: 'Matcha Sage', c1: '#7BC2A2', c2: '#4B9173', bgL: '#F1F8F1', bgD: '#0E1713', sec: '#9AC970' },
-        { id: 'lavender', label: 'Lavender Dusk', c1: '#B298F9', c2: '#8362E0', bgL: '#F6F1FF', bgD: '#120E1F', sec: '#E682C1' },
         { id: 'rose', label: 'Rose Berry', c1: '#F495B2', c2: '#D95F85', bgL: '#FFF0F5', bgD: '#1A0F15', sec: '#F6A486' },
         { id: 'honey', label: 'Honey Butter', c1: '#F4BE55', c2: '#D88F1A', bgL: '#FFF8E6', bgD: '#191309', sec: '#EC8B5C' },
         { id: 'ocean', label: 'Ocean Mist', c1: '#68BEE0', c2: '#2D8CB8', bgL: '#EEF7FC', bgD: '#0C151D', sec: '#5BC2B0' },
@@ -1377,7 +1388,7 @@
         selectedQuality: '1080p',
         backendApiUrl: DEFAULT_BACKEND_API,
         mode: 'light',
-        accent: 'peach',
+        accent: 'lavender',
         fxEnabled: true,
         queue: [],
         currentResult: null,
@@ -1385,6 +1396,7 @@
       };
 
       let manifestBlobUrl = null;
+      let deferredInstallPrompt = null;
 
       const el = {
         themeColorMeta: document.getElementById('themeColorMeta'),
@@ -1392,6 +1404,7 @@
         faviconLink: document.getElementById('faviconLink'),
         appleTouchIconLink: document.getElementById('appleTouchIconLink'),
         particleField: document.getElementById('particleField'),
+        installAppBtn: document.getElementById('installAppBtn'),
         urlInput: document.getElementById('urlInput'),
         clearInputBtn: document.getElementById('clearInputBtn'),
         goBtn: document.getElementById('goBtn'),
@@ -1664,6 +1677,9 @@
       }
 
       function updateManifest(theme) {
+        // On GitHub Pages / HTTPS, keep hosted ./manifest.json so Chrome enables native Install App prompt
+        if (/^https?:$/.test(location.protocol)) return;
+
         try {
           const iconUrl = buildIconDataUrl(theme.c1, theme.c2, 192);
           const manifest = {
@@ -1740,7 +1756,7 @@
 
       function applyAppearance({ mode, accent, fxEnabled } = {}) {
         if (mode) state.mode = mode === 'dark' ? 'dark' : 'light';
-        if (accent) state.accent = ACCENT_THEMES.some((t) => t.id === accent) ? accent : 'peach';
+        if (accent) state.accent = ACCENT_THEMES.some((t) => t.id === accent) ? accent : 'lavender';
         if (typeof fxEnabled === 'boolean') state.fxEnabled = fxEnabled;
 
         const theme = ACCENT_THEMES.find((t) => t.id === state.accent) || ACCENT_THEMES[0];
@@ -2081,7 +2097,7 @@
           const timeoutId = setTimeout(() => controller.abort(), 65000);
           const wakeTimer = setTimeout(() => {
             if (state.isLoading) {
-              setLoading(true, 'Waking up Render server (~20s)...', 58);
+              setLoading(true, 'Waking up server (~20s)...', 58);
             }
           }, 4200);
 
@@ -2254,7 +2270,9 @@
 
       /* ========== SETTINGS & SERVER PING ========== */
       function openSettingsModal() {
-        el.backendUrlInput.value = state.backendApiUrl;
+        // Keep the built-in URL hidden from the visible input field
+        el.backendUrlInput.value =
+          state.backendApiUrl === DEFAULT_BACKEND_API ? '' : state.backendApiUrl;
         el.settingsModal.classList.remove('hidden');
       }
 
@@ -2273,13 +2291,13 @@
 
         if (el.serverStatusText) {
           if (status === 'waking') {
-            el.serverStatusText.textContent = 'Waking up Render server...';
+            el.serverStatusText.textContent = 'Waking up server...';
             el.serverStatusText.style.color = 'var(--warn)';
           } else if (status === 'online') {
             el.serverStatusText.textContent = 'Server is awake & ready';
             el.serverStatusText.style.color = 'var(--ok)';
           } else if (state.backendApiUrl === DEFAULT_BACKEND_API) {
-            el.serverStatusText.textContent = 'Connected to your default Render server';
+            el.serverStatusText.textContent = 'Built-in server active';
             el.serverStatusText.style.color = 'var(--ok)';
           } else {
             el.serverStatusText.textContent = 'Using custom endpoint';
@@ -2298,6 +2316,39 @@
             .catch(() => updateApiStatusIndicator('ready'));
         } catch (_) {
           updateApiStatusIndicator('ready');
+        }
+      }
+
+      /* ========== PWA INSTALL PROMPT & SERVICE WORKER ========== */
+      function setupPwa() {
+        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if (el.installAppBtn) el.installAppBtn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          if (el.installAppBtn) el.installAppBtn.classList.add('hidden');
+          showToast('Video Downloader installed!', 'success');
+        });
+
+        if (el.installAppBtn) {
+          el.installAppBtn.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            try {
+              await deferredInstallPrompt.userChoice;
+            } catch (_) {}
+            deferredInstallPrompt = null;
+            el.installAppBtn.classList.add('hidden');
+          });
         }
       }
 
@@ -2407,7 +2458,7 @@
           try { localStorage.removeItem(STORAGE_KEYS.API); } catch (_) {}
           wakeUpServerSilently();
           closeSettingsModal();
-          showToast('Reset to default Render server!', 'success');
+          showToast('Using built-in server!', 'success');
           return;
         }
         const normalized = normalizeApiUrl(raw);
@@ -2419,16 +2470,16 @@
         try { localStorage.setItem(STORAGE_KEYS.API, normalized); } catch (_) {}
         wakeUpServerSilently();
         closeSettingsModal();
-        showToast('Backend API saved!', 'success');
+        showToast('Custom endpoint saved!', 'success');
       });
 
       el.disconnectApiBtn.addEventListener('click', () => {
         state.backendApiUrl = DEFAULT_BACKEND_API;
-        el.backendUrlInput.value = DEFAULT_BACKEND_API;
+        el.backendUrlInput.value = '';
         try { localStorage.removeItem(STORAGE_KEYS.API); } catch (_) {}
         wakeUpServerSilently();
         closeSettingsModal();
-        showToast('Default Render server active!', 'success');
+        showToast('Built-in server active!', 'success');
       });
 
       document.addEventListener('keydown', (e) => {
@@ -2442,13 +2493,13 @@
       /* ========== INIT ========== */
       function init() {
         let savedTheme = null;
-        let savedAccent = 'peach';
+        let savedAccent = 'lavender';
         let savedFx = 'on';
         let savedApi = '';
 
         try {
           savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || localStorage.getItem('cozydrop_theme_v1');
-          savedAccent = localStorage.getItem(STORAGE_KEYS.ACCENT) || localStorage.getItem('videodownloader_accent_v1') || 'peach';
+          savedAccent = localStorage.getItem(STORAGE_KEYS.ACCENT) || 'lavender';
           savedFx = localStorage.getItem(STORAGE_KEYS.FX) || 'on';
           savedApi = localStorage.getItem(STORAGE_KEYS.API) || localStorage.getItem('cozydrop_backend_api_v1') || '';
         } catch (_) {}
@@ -2471,6 +2522,7 @@
         setActiveQuality('1080p');
         loadQueue();
         wakeUpServerSilently();
+        setupPwa();
       }
 
       init();
