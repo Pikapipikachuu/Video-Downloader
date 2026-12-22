@@ -1,20 +1,25 @@
 /**
- * Video Downloader Backend Server (Node.js + Express + yt-dlp)
- * Uses JSON metadata inspection so formats from Pinterest, Instagram, etc.
- * are selected with safe fallbacks instead of failing on strict -f rules.
+ * Video Downloader Backend Server (Node.js + Express + yt-dlp + ffmpeg)
+ * - Returns direct CDN links immediately when available.
+ * - Falls back to merging split/HLS (.m3u8) video + audio via yt-dlp + ffmpeg
+ *   into a short-lived temp file served over /api/file/:id.
  */
 
 const express = require('express');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
+const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { execFile } = require('child_process');
 
 const app = express();
 
-// Required on Render so express-rate-limit reads the real client IP.
+// Required on Render so express-rate-limit and req.protocol reflect the proxy.
 app.set('trust proxy', 1);
 
-// Allowed browser origins (always lowercase, no trailing slash or repo path).
+// Allowed browser origins (lowercase, no trailing slash or repo path).
 const ALLOWED_ORIGINS = new Set([
   'https://pikapipikachuu.github.io',
 ]);
@@ -42,8 +47,8 @@ app.use((err, _req, res, next) => {
   return next(err);
 });
 
-// Rate limit: max 15 resolve requests per minute per IP.
-const apiLimiter = rateLimit({
+// Rate limits (stricter on resolve/merge jobs; softer on media range requests).
+const resolveLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 15,
   standardHeaders: true,
@@ -51,7 +56,97 @@ const apiLimiter = rateLimit({
   message: { error: 'Too many requests, 1 minute baad try karo.' },
 });
 
-app.use('/api/', apiLimiter);
+const fileLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many file requests, please wait a moment.' },
+});
+
+// Temporary cache settings sized for Render free-tier memory/disk.
+const CACHE_DIR = path.join(os.tmpdir(), 'video-dl-cache');
+const FILE_TTL_MS = 10 * 60 * 1000;
+const MAX_CACHED_FILES = 8;
+const MAX_FILE_BYTES = 80 * 1024 * 1024;
+const MAX_TOTAL_CACHE_BYTES = 200 * 1024 * 1024;
+const MAX_CONCURRENT_MERGES = 2;
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SAFE_FORMAT_ID = /^[a-zA-Z0-9._-]+$/;
+
+const fileCache = new Map();
+let activeMerges = 0;
+
+fs.mkdirSync(CACHE_DIR, { recursive: true });
+clearOrphanedTempFiles();
+
+function clearOrphanedTempFiles() {
+  try {
+    for (const name of fs.readdirSync(CACHE_DIR)) {
+      fs.rmSync(path.join(CACHE_DIR, name), { force: true });
+    }
+  } catch (_err) {
+    // Ignore startup cleanup errors.
+  }
+}
+
+function cleanupJobFiles(id) {
+  try {
+    for (const name of fs.readdirSync(CACHE_DIR)) {
+      if (name.startsWith(`${id}.`)) {
+        fs.rmSync(path.join(CACHE_DIR, name), { force: true });
+      }
+    }
+  } catch (_err) {
+    // Ignore cleanup errors.
+  }
+}
+
+function deleteCacheEntry(id) {
+  const entry = fileCache.get(id);
+  fileCache.delete(id);
+  if (entry && entry.filePath) {
+    try {
+      fs.rmSync(entry.filePath, { force: true });
+    } catch (_err) {
+      // Ignore unlink errors.
+    }
+  }
+}
+
+function cleanupExpiredCache() {
+  const now = Date.now();
+  for (const [id, entry] of fileCache.entries()) {
+    if (now - entry.createdAt > FILE_TTL_MS || !fs.existsSync(entry.filePath)) {
+      deleteCacheEntry(id);
+    }
+  }
+}
+
+function enforceCacheLimit() {
+  cleanupExpiredCache();
+  let totalBytes = 0;
+  for (const entry of fileCache.values()) totalBytes += entry.size;
+
+  while (fileCache.size >= MAX_CACHED_FILES || totalBytes > MAX_TOTAL_CACHE_BYTES) {
+    const oldestKey = fileCache.keys().next().value;
+    if (!oldestKey) break;
+    const oldest = fileCache.get(oldestKey);
+    totalBytes -= oldest ? oldest.size : 0;
+    deleteCacheEntry(oldestKey);
+  }
+}
+
+setInterval(cleanupExpiredCache, 60 * 1000).unref();
+
+function getPublicBaseUrl(req) {
+  if (process.env.RENDER_EXTERNAL_URL) {
+    return process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '');
+  }
+  const proto = req.protocol === 'https' ? 'https' : 'http';
+  return `${proto}://${req.get('host')}`;
+}
 
 /**
  * Validate a public http/https URL and block local/private hosts.
@@ -114,8 +209,9 @@ function isMp4Format(f) {
   return ext === 'mp4' || /\.mp4(\?|$)/i.test(String(f.url || ''));
 }
 
+// Pinterest HLS audio streams sometimes omit acodec metadata (shown as '?').
 function isAudioOnlyFormat(f) {
-  return f.vcodec === 'none' && Boolean(f.acodec) && f.acodec !== 'none';
+  return f.vcodec === 'none' && f.acodec !== 'none';
 }
 
 function isVideoFormat(f) {
@@ -127,7 +223,7 @@ function isVideoFormat(f) {
   return true;
 }
 
-// Use the shorter dimension so vertical videos (e.g. 720x1280) match 720p.
+// Use shorter side so vertical videos (e.g. 720x1280) match 720p.
 function getQualitySize(f) {
   const w = Number(f.width) || 0;
   const h = Number(f.height) || 0;
@@ -145,28 +241,33 @@ function sortByBestQuality(list) {
 
 function sortByBestAudio(list) {
   return [...list].sort((a, b) => {
+    const aKnown = a.acodec && a.acodec !== 'none' ? 1 : 0;
+    const bKnown = b.acodec && b.acodec !== 'none' ? 1 : 0;
+    if (bKnown !== aKnown) return bKnown - aKnown;
+
     const aM4a = String(a.ext || '').toLowerCase() === 'm4a' ? 1 : 0;
     const bM4a = String(b.ext || '').toLowerCase() === 'm4a' ? 1 : 0;
     if (bM4a !== aM4a) return bM4a - aM4a;
+
     return (Number(b.abr || b.tbr) || 0) - (Number(a.abr || a.tbr) || 0);
   });
 }
 
-/**
- * Pick the best playable direct media format from yt-dlp JSON info.
- *
- * @param {object} info - Parsed yt-dlp JSON metadata.
- * @param {string} quality - '1080p', '720p', or 'audio'.
- * @returns {{ format: object|null, hlsOnly: boolean, noAudio: boolean }}
- */
-function pickBestFormat(info, quality) {
-  const allFormats = (Array.isArray(info.formats) ? info.formats : []).filter((f) =>
+function pickWithinQuality(pool, quality) {
+  const maxSize = quality === '720p' ? 720 : 1080;
+  const capped = pool.filter((f) => {
+    const sz = getQualitySize(f);
+    return sz === 0 || sz <= maxSize;
+  });
+  return sortByBestQuality(capped.length ? capped : pool)[0] || null;
+}
+
+function getAllHttpFormats(info) {
+  const list = (Array.isArray(info.formats) ? info.formats : []).filter((f) =>
     isHttpUrl(f && f.url)
   );
-
-  // Some extractors populate top-level url instead of formats[].
-  if (allFormats.length === 0 && isHttpUrl(info.url)) {
-    const single = {
+  if (list.length === 0 && isHttpUrl(info.url)) {
+    list.push({
       url: info.url,
       ext: info.ext || 'mp4',
       protocol: info.protocol || '',
@@ -175,61 +276,83 @@ function pickBestFormat(info, quality) {
       acodec: info.acodec,
       width: info.width,
       height: info.height,
-    };
-    return {
-      format: single,
-      hlsOnly: isHlsFormat(single),
-      noAudio: quality === 'audio' && single.acodec === 'none',
-    };
+    });
   }
+  return list;
+}
+
+/**
+ * Step 1: Return a direct progressive URL when audio+video are already combined.
+ */
+function pickDirectFormat(info, quality) {
+  const allFormats = getAllHttpFormats(info);
 
   if (quality === 'audio') {
     const directAudioOnly = sortByBestAudio(
       allFormats.filter((f) => isDirectFormat(f) && isAudioOnlyFormat(f))
     );
-    if (directAudioOnly.length) return { format: directAudioOnly[0], hlsOnly: false, noAudio: false };
+    if (directAudioOnly.length) return directAudioOnly[0];
 
     const directWithAudio = sortByBestAudio(
       allFormats.filter((f) => isDirectFormat(f) && f.acodec && f.acodec !== 'none')
     );
-    if (directWithAudio.length) return { format: directWithAudio[0], hlsOnly: false, noAudio: false };
-
-    // Fallback: combined direct video where audio codec metadata was omitted.
-    const directUnknownAudio = sortByBestQuality(
-      allFormats.filter((f) => isDirectFormat(f) && isVideoFormat(f) && f.acodec !== 'none')
-    );
-    if (directUnknownAudio.length) return { format: directUnknownAudio[0], hlsOnly: false, noAudio: false };
-
-    const hasAnyHlsAudio = allFormats.some((f) => isHlsFormat(f) && f.acodec !== 'none');
-    return { format: null, hlsOnly: hasAnyHlsAudio, noAudio: !hasAnyHlsAudio };
+    return directWithAudio[0] || null;
   }
 
-  const maxSize = quality === '720p' ? 720 : 1080;
-  const pickFromPool = (pool) => {
-    const capped = pool.filter((f) => {
-      const sz = getQualitySize(f);
-      return sz === 0 || sz <= maxSize;
-    });
-    const sorted = sortByBestQuality(capped.length ? capped : pool);
-    return sorted[0] || null;
-  };
-
   const directVideos = allFormats.filter((f) => isDirectFormat(f) && isVideoFormat(f));
-  const candidates = [
-    directVideos.filter((f) => isMp4Format(f) && f.acodec !== 'none'),
-    directVideos.filter((f) => f.acodec !== 'none'),
-    directVideos.filter((f) => isMp4Format(f)),
-    directVideos,
-  ];
+  const combinedMp4 = directVideos.filter((f) => isMp4Format(f) && f.acodec && f.acodec !== 'none');
+  if (combinedMp4.length) return pickWithinQuality(combinedMp4, quality);
 
-  for (const pool of candidates) {
-    if (pool.length) {
-      return { format: pickFromPool(pool), hlsOnly: false, noAudio: false };
+  const combinedAny = directVideos.filter((f) => f.acodec && f.acodec !== 'none');
+  if (combinedAny.length) return pickWithinQuality(combinedAny, quality);
+
+  return null;
+}
+
+/**
+ * Step 2: Build a yt-dlp merge/remux plan for HLS (.m3u8) or split video+audio streams.
+ */
+function pickMergePlan(info, quality) {
+  const allFormats = getAllHttpFormats(info);
+  const safeFormats = allFormats.filter((f) => SAFE_FORMAT_ID.test(String(f.format_id || '')));
+
+  if (quality === 'audio') {
+    const audioOnly = sortByBestAudio(safeFormats.filter((f) => isAudioOnlyFormat(f)));
+    if (audioOnly.length) {
+      return { formatExpr: audioOnly[0].format_id, formatId: audioOnly[0].format_id, hasAudio: true, isAudio: true };
+    }
+    const withAudio = sortByBestAudio(safeFormats.filter((f) => f.acodec && f.acodec !== 'none'));
+    if (withAudio.length) {
+      return { formatExpr: withAudio[0].format_id, formatId: withAudio[0].format_id, hasAudio: true, isAudio: true };
+    }
+    return null;
+  }
+
+  const videos = safeFormats.filter((f) => isVideoFormat(f));
+  if (!videos.length) return null;
+
+  const mp4Videos = videos.filter((f) => isMp4Format(f));
+  const bestVideo = pickWithinQuality(mp4Videos.length ? mp4Videos : videos, quality);
+  if (!bestVideo) return null;
+
+  if (bestVideo.acodec === 'none') {
+    const audios = sortByBestAudio(safeFormats.filter((f) => isAudioOnlyFormat(f)));
+    if (audios.length) {
+      return {
+        formatExpr: `${bestVideo.format_id}+${audios[0].format_id}`,
+        formatId: `${bestVideo.format_id}+${audios[0].format_id}`,
+        hasAudio: true,
+        isAudio: false,
+      };
     }
   }
 
-  const hasHlsVideo = allFormats.some((f) => isHlsFormat(f) && isVideoFormat(f));
-  return { format: null, hlsOnly: hasHlsVideo, noAudio: false };
+  return {
+    formatExpr: bestVideo.format_id,
+    formatId: bestVideo.format_id,
+    hasAudio: bestVideo.acodec !== 'none',
+    isAudio: false,
+  };
 }
 
 function summarizeFormats(formats) {
@@ -256,13 +379,151 @@ function buildSafeFilename(formatId, ext, quality) {
   return `video-${safeTag}-${safeId}-${Date.now()}.${safeExt}`;
 }
 
+function findCompletedOutput(id) {
+  const ignoredExts = new Set(['.part', '.ytdl', '.temp', '.tmp']);
+  const candidates = fs
+    .readdirSync(CACHE_DIR)
+    .filter((name) => name.startsWith(`${id}.`))
+    .filter((name) => !ignoredExts.has(path.extname(name).toLowerCase()))
+    .map((name) => path.join(CACHE_DIR, name))
+    .filter((fullPath) => {
+      try {
+        return fs.statSync(fullPath).isFile();
+      } catch (_err) {
+        return false;
+      }
+    });
+  return candidates[0] || null;
+}
+
+function downloadAndMergeMedia({ safeUrl, plan, quality }) {
+  return new Promise((resolve, reject) => {
+    const id = crypto.randomUUID();
+    const outputTemplate = path.join(CACHE_DIR, `${id}.%(ext)s`);
+
+    const args = plan.isAudio
+      ? [
+          '-f', plan.formatExpr,
+          '-x',
+          '--audio-format', 'mp3',
+          '--concurrent-fragments', '4',
+          '--no-playlist',
+          '--no-warnings',
+          '--max-filesize', '80M',
+          '-o', outputTemplate,
+          '--', safeUrl,
+        ]
+      : [
+          '-f', plan.formatExpr,
+          '--merge-output-format', 'mp4',
+          '--remux-video', 'mp4',
+          '--concurrent-fragments', '4',
+          '--no-playlist',
+          '--no-warnings',
+          '--max-filesize', '80M',
+          '-o', outputTemplate,
+          '--', safeUrl,
+        ];
+
+    execFile(
+      'yt-dlp',
+      args,
+      { timeout: 40000, maxBuffer: 4 * 1024 * 1024 },
+      (err, _stdout, stderr) => {
+        if (err) {
+          cleanupJobFiles(id);
+          return reject(new Error((stderr || err.message || 'Merge failed').slice(0, 300)));
+        }
+
+        const outputPath = findCompletedOutput(id);
+        if (!outputPath) {
+          cleanupJobFiles(id);
+          return reject(new Error('Output file was not created'));
+        }
+
+        let stat;
+        try {
+          stat = fs.statSync(outputPath);
+        } catch (_statErr) {
+          cleanupJobFiles(id);
+          return reject(new Error('Output file missing'));
+        }
+
+        if (!stat.size || stat.size > MAX_FILE_BYTES) {
+          cleanupJobFiles(id);
+          return reject(new Error('Video file is empty or larger than 80 MB limit'));
+        }
+
+        // Remove any leftover sidecar/fragment files for this job.
+        try {
+          for (const name of fs.readdirSync(CACHE_DIR)) {
+            const full = path.join(CACHE_DIR, name);
+            if (name.startsWith(`${id}.`) && full !== outputPath) {
+              fs.rmSync(full, { force: true });
+            }
+          }
+        } catch (_err) {
+          // Ignore leftover cleanup errors.
+        }
+
+        const ext = path.extname(outputPath).replace('.', '').toLowerCase() || (plan.isAudio ? 'mp3' : 'mp4');
+        const mimeType =
+          ext === 'mp3'
+            ? 'audio/mpeg'
+            : ext === 'm4a'
+            ? 'audio/mp4'
+            : ext === 'webm'
+            ? 'video/webm'
+            : 'video/mp4';
+
+        enforceCacheLimit();
+        const filename = buildSafeFilename(plan.formatId, ext, quality);
+        fileCache.set(id, {
+          filePath: outputPath,
+          filename,
+          mimeType,
+          size: stat.size,
+          createdAt: Date.now(),
+        });
+
+        return resolve({ id, filename, ext });
+      }
+    );
+  });
+}
+
 // Health check & wake-up ping endpoint.
 app.get('/', (_req, res) => {
   res.json({ ok: true, message: 'Video Downloader Backend is running!' });
 });
 
+// Serves short-lived merged media files (supports HTTP Range for video preview).
+app.get('/api/file/:id', fileLimiter, (req, res) => {
+  const id = String(req.params.id || '');
+  if (!UUID_REGEX.test(id)) {
+    return res.status(400).json({ error: 'Invalid file id' });
+  }
+
+  const entry = fileCache.get(id);
+  if (!entry || Date.now() - entry.createdAt > FILE_TTL_MS || !fs.existsSync(entry.filePath)) {
+    if (entry) deleteCacheEntry(id);
+    return res.status(404).json({ error: 'File expired — please fetch the link again.' });
+  }
+
+  res.setHeader('Content-Type', entry.mimeType);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'private, max-age=300');
+  res.setHeader('Content-Disposition', `inline; filename="${entry.filename}"`);
+
+  return res.sendFile(entry.filePath, (err) => {
+    if (err && !res.headersSent) {
+      res.status(500).json({ error: 'Could not send file' });
+    }
+  });
+});
+
 // Main resolver endpoint.
-app.post('/api/resolve', (req, res) => {
+app.post('/api/resolve', resolveLimiter, (req, res) => {
   try {
     const { url, quality } = req.body || {};
     const safeUrl = sanitizePublicUrl(url);
@@ -277,8 +538,8 @@ app.post('/api/resolve', (req, res) => {
     execFile(
       'yt-dlp',
       args,
-      { timeout: 30000, maxBuffer: 10 * 1024 * 1024 },
-      (err, stdout, stderr) => {
+      { timeout: 22000, maxBuffer: 10 * 1024 * 1024 },
+      async (err, stdout, stderr) => {
         const output = (stdout || '').trim();
         if (err || !output) {
           console.error('yt-dlp error:', (stderr || err?.message || '').slice(0, 400));
@@ -296,34 +557,62 @@ app.post('/api/resolve', (req, res) => {
           return res.status(500).json({ error: 'Could not parse video metadata' });
         }
 
-        const { format, hlsOnly, noAudio } = pickBestFormat(info, reqQuality);
-        if (!format || !isHttpUrl(format.url)) {
-          console.error('Available formats:', summarizeFormats(info.formats));
-          if (hlsOnly) {
-            return res.status(422).json({
-              error: 'This pin only provides HLS (.m3u8) streaming, not a direct MP4 file.',
-            });
-          }
-          if (noAudio) {
-            return res.status(422).json({
-              error: 'This video has no audio track available.',
-            });
-          }
-          return res.status(422).json({
-            error: 'No direct playable video format found for this link.',
+        // Fast path: combined direct MP4/audio URL (no server disk/CPU used).
+        const direct = pickDirectFormat(info, reqQuality);
+        if (direct && isHttpUrl(direct.url)) {
+          const ext = direct.ext || (reqQuality === 'audio' ? 'm4a' : 'mp4');
+          return res.json({
+            downloadUrl: direct.url,
+            title: sanitizeTitle(info.title),
+            type: 'video',
+            formatId: direct.format_id || null,
+            hasAudio: true,
+            filename: buildSafeFilename(direct.format_id, ext, reqQuality),
           });
         }
 
-        const ext = format.ext || (reqQuality === 'audio' ? 'm4a' : 'mp4');
-        const isSilent = format.acodec === 'none' && reqQuality !== 'audio';
-        return res.json({
-          downloadUrl: format.url,
-          title: sanitizeTitle(info.title),
-          type: 'video',
-          formatId: format.format_id || null,
-          hasAudio: !isSilent,
-          filename: buildSafeFilename(format.format_id, ext, reqQuality),
-        });
+        // Fallback: merge HLS (.m3u8) or split video+audio streams into a temp file.
+        const plan = pickMergePlan(info, reqQuality);
+        if (!plan) {
+          console.error('Available formats:', summarizeFormats(info.formats));
+          return res.status(422).json({
+            error:
+              reqQuality === 'audio'
+                ? 'This video has no audio track available.'
+                : 'No playable video format found for this link.',
+          });
+        }
+
+        if (activeMerges >= MAX_CONCURRENT_MERGES) {
+          return res.status(503).json({
+            error: 'Server is busy processing another video — try again in a few seconds.',
+          });
+        }
+
+        activeMerges += 1;
+        try {
+          const saved = await downloadAndMergeMedia({ safeUrl, plan, quality: reqQuality });
+          const baseUrl = getPublicBaseUrl(req);
+          return res.json({
+            downloadUrl: `${baseUrl}/api/file/${saved.id}`,
+            title: sanitizeTitle(info.title),
+            type: 'video',
+            formatId: plan.formatId,
+            hasAudio: plan.hasAudio,
+            filename: saved.filename,
+          });
+        } catch (mergeErr) {
+          console.error('yt-dlp merge error:', mergeErr.message);
+          console.error('Available formats:', summarizeFormats(info.formats));
+          const isSizeErr = /larger than 80 MB|max-filesize/i.test(mergeErr.message);
+          return res.status(isSizeErr ? 413 : 500).json({
+            error: isSizeErr
+              ? 'Video is larger than the 80 MB limit.'
+              : 'Could not merge video and audio for this link.',
+          });
+        } finally {
+          activeMerges = Math.max(0, activeMerges - 1);
+        }
       }
     );
   } catch (err) {
