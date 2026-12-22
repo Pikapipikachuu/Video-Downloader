@@ -1,22 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-accent="peach" data-fx="on">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Download — Cozy Video Downloader</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="themeColorMeta" name="theme-color" content="#E07A5F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Video Downloader" />
+  <meta name="description" content="Cozy and fast Video Downloader for Pinterest, Instagram, Reels, Shorts, and direct video links." />
+  <title>Video Downloader</title>
 
-  <!-- Load Inter Font from Google Fonts -->
+  <!-- Dynamic PWA Manifest (updated live with theme) -->
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <!-- Dynamic App Icons (updated live with theme) -->
+  <link
+    id="faviconLink"
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F4A58C'/%3E%3Cstop offset='100%25' stop-color='%23E07A5F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Crect x='11' y='13' width='42' height='38' rx='12' fill='white' fill-opacity='0.22' stroke='white' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cpath d='M32 19v19M23 30l9 9 9-9M20 45h24' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M48 11l1.4 3.4L53 16l-3.6 1.4L48 21l-1.4-3.6L43 16l3.6-1.6z' fill='%23FFF5D6'/%3E%3C/svg%3E"
+  />
+  <link
+    id="appleTouchIconLink"
+    rel="apple-touch-icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F4A58C'/%3E%3Cstop offset='100%25' stop-color='%23E07A5F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='46' fill='url(%23g)'/%3E%3Crect x='30' y='36' width='120' height='108' rx='32' fill='white' fill-opacity='0.22' stroke='white' stroke-opacity='0.45' stroke-width='4'/%3E%3Cpath d='M90 54v52M64 84l26 26 26-26M56 126h68' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M136 30l4 9.5 10 4-10 4-4 9.5-4-9.5-10-4 10-4z' fill='%23FFF5D6'/%3E%3C/svg%3E"
+  />
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
 
-  <!-- Load Tailwind CSS via CDN -->
+  <!-- Tailwind CSS (for layout/spacing/typography utilities) -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Tailwind Configuration for Cozy Custom Palette & Dark Mode -->
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -25,133 +45,893 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
-          colors: {
-            cream: {
-              50: '#FFFDFB',
-              100: '#FDF8F3',
-              200: '#F7EDE4',
-              300: '#EFE0D3',
-            },
-            cocoa: {
-              900: '#1D1816',
-              800: '#27201D',
-              700: '#352C28',
-              600: '#4A3E38',
-              400: '#8E7D74',
-              300: '#B5A59C',
-            },
-            peach: {
-              400: '#F29C85',
-              500: '#E07A5F',
-              600: '#CC654A',
-            },
-            sage: {
-              400: '#98C5AF',
-              500: '#76A890',
-              600: '#5D8E77',
-            },
-            honey: {
-              400: '#F6CA73',
-              500: '#E8B24D',
-            },
-          },
-          boxShadow: {
-            cozy: '0 10px 30px -10px rgba(92, 61, 46, 0.10)',
-            'cozy-lg': '0 20px 45px -15px rgba(92, 61, 46, 0.16)',
-            'cozy-dark': '0 14px 35px -12px rgba(0, 0, 0, 0.45)',
-          },
         },
       },
     };
   </script>
 
   <style>
+    /* =====================================================================
+       FULL-APP COZY THEME SYSTEM (6 COMPLETE LIGHT + DARK PALETTES = 12!)
+       Every surface, border, gradient, text, input, modal, badge, scrollbar
+       and ambient particle responds to the active theme.
+       ===================================================================== */
+
+    /* ---- 1. PEACH LATTE ---- */
+    :root,
+    [data-accent="peach"] {
+      --bg-base: #FFF5EC;
+      --bg-mesh-1: rgba(255, 178, 148, 0.55);
+      --bg-mesh-2: rgba(255, 224, 170, 0.52);
+      --bg-mesh-3: rgba(255, 198, 214, 0.40);
+      --surface-card: rgba(255, 250, 246, 0.80);
+      --surface-solid: #FFFAF6;
+      --surface-elevated: rgba(255, 252, 249, 0.94);
+      --surface-soft: rgba(246, 228, 216, 0.62);
+      --surface-input: rgba(255, 242, 232, 0.88);
+      --border-main: rgba(224, 152, 128, 0.30);
+      --border-strong: rgba(224, 122, 95, 0.48);
+      --text-primary: #2D1B16;
+      --text-secondary: #5E433B;
+      --text-muted: #8C6D63;
+      --accent-1: #F3A287;
+      --accent-2: #E07A5F;
+      --accent-3: #C85F45;
+      --accent-sec: #F2BA63;
+      --accent-rgb: 224, 122, 95;
+      --accent-sec-rgb: 242, 186, 99;
+      --shadow-card: 0 18px 46px -18px rgba(138, 66, 44, 0.22), 0 4px 12px -4px rgba(138, 66, 44, 0.08);
+      --shadow-accent: 0 12px 26px -8px rgba(224, 122, 95, 0.52);
+      --particle-1: rgba(224, 122, 95, 0.38);
+      --particle-2: rgba(242, 186, 99, 0.45);
+      --dot-grid: rgba(180, 110, 88, 0.11);
+      --scrollbar-thumb: rgba(224, 122, 95, 0.35);
+      --scrollbar-hover: rgba(224, 122, 95, 0.58);
+      --backdrop-scrim: rgba(45, 27, 22, 0.44);
+      --ok: #3B8F6A;
+      --ok-soft: rgba(59, 143, 106, 0.14);
+      --danger: #DC4C64;
+      --danger-soft: rgba(220, 76, 100, 0.13);
+      --warn: #D98F1E;
+    }
+
+    html.dark[data-accent="peach"] {
+      --bg-base: #19110E;
+      --bg-mesh-1: rgba(224, 122, 95, 0.24);
+      --bg-mesh-2: rgba(235, 178, 92, 0.16);
+      --bg-mesh-3: rgba(190, 92, 120, 0.15);
+      --surface-card: rgba(40, 27, 23, 0.78);
+      --surface-solid: #281B17;
+      --surface-elevated: rgba(48, 32, 27, 0.94);
+      --surface-soft: rgba(68, 46, 39, 0.62);
+      --surface-input: rgba(29, 19, 16, 0.88);
+      --border-main: rgba(243, 162, 135, 0.17);
+      --border-strong: rgba(243, 162, 135, 0.42);
+      --text-primary: #FDF0E8;
+      --text-secondary: #DFC3B6;
+      --text-muted: #A9897C;
+      --accent-1: #F7B198;
+      --accent-2: #E88668;
+      --accent-3: #CE6A4D;
+      --accent-sec: #F6CA73;
+      --accent-rgb: 232, 134, 104;
+      --accent-sec-rgb: 246, 202, 115;
+      --shadow-card: 0 22px 52px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 224, 208, 0.06);
+      --shadow-accent: 0 12px 28px -8px rgba(232, 134, 104, 0.42);
+      --particle-1: rgba(247, 177, 152, 0.34);
+      --particle-2: rgba(246, 202, 115, 0.36);
+      --dot-grid: rgba(247, 177, 152, 0.06);
+      --scrollbar-thumb: rgba(243, 162, 135, 0.32);
+      --scrollbar-hover: rgba(243, 162, 135, 0.56);
+      --backdrop-scrim: rgba(12, 8, 6, 0.66);
+      --ok: #6FD1A4;
+      --ok-soft: rgba(111, 209, 164, 0.16);
+      --danger: #F87990;
+      --danger-soft: rgba(248, 121, 144, 0.16);
+      --warn: #F6CA73;
+    }
+
+    /* ---- 2. MATCHA SAGE ---- */
+    [data-accent="matcha"] {
+      --bg-base: #F1F8F1;
+      --bg-mesh-1: rgba(134, 206, 171, 0.52);
+      --bg-mesh-2: rgba(206, 232, 164, 0.50);
+      --bg-mesh-3: rgba(154, 214, 208, 0.40);
+      --surface-card: rgba(248, 253, 248, 0.80);
+      --surface-solid: #F8FDF8;
+      --surface-elevated: rgba(251, 255, 251, 0.94);
+      --surface-soft: rgba(217, 237, 222, 0.64);
+      --surface-input: rgba(235, 247, 237, 0.88);
+      --border-main: rgba(102, 160, 128, 0.28);
+      --border-strong: rgba(79, 145, 115, 0.48);
+      --text-primary: #172B21;
+      --text-secondary: #3B5A4B;
+      --text-muted: #658474;
+      --accent-1: #7BC2A2;
+      --accent-2: #4B9173;
+      --accent-3: #37755A;
+      --accent-sec: #9AC970;
+      --accent-rgb: 75, 145, 115;
+      --accent-sec-rgb: 154, 201, 112;
+      --shadow-card: 0 18px 46px -18px rgba(42, 94, 69, 0.20), 0 4px 12px -4px rgba(42, 94, 69, 0.08);
+      --shadow-accent: 0 12px 26px -8px rgba(75, 145, 115, 0.48);
+      --particle-1: rgba(75, 145, 115, 0.36);
+      --particle-2: rgba(154, 201, 112, 0.45);
+      --dot-grid: rgba(75, 145, 115, 0.11);
+      --scrollbar-thumb: rgba(75, 145, 115, 0.34);
+      --scrollbar-hover: rgba(75, 145, 115, 0.56);
+      --backdrop-scrim: rgba(23, 43, 33, 0.44);
+      --ok: #2D8A65;
+      --ok-soft: rgba(45, 138, 101, 0.14);
+      --danger: #D84D65;
+      --danger-soft: rgba(216, 77, 101, 0.13);
+      --warn: #C98B1C;
+    }
+
+    html.dark[data-accent="matcha"] {
+      --bg-base: #0E1713;
+      --bg-mesh-1: rgba(79, 148, 118, 0.26);
+      --bg-mesh-2: rgba(154, 201, 112, 0.15);
+      --bg-mesh-3: rgba(76, 174, 170, 0.16);
+      --surface-card: rgba(21, 34, 28, 0.78);
+      --surface-solid: #15221C;
+      --surface-elevated: rgba(26, 42, 35, 0.94);
+      --surface-soft: rgba(38, 60, 50, 0.62);
+      --surface-input: rgba(15, 25, 20, 0.88);
+      --border-main: rgba(139, 206, 176, 0.17);
+      --border-strong: rgba(139, 206, 176, 0.42);
+      --text-primary: #EAF6EE;
+      --text-secondary: #BDD8C8;
+      --text-muted: #7F9F8D;
+      --accent-1: #93D2B6;
+      --accent-2: #5EAD8B;
+      --accent-3: #458E6F;
+      --accent-sec: #B2DC86;
+      --accent-rgb: 94, 173, 139;
+      --accent-sec-rgb: 178, 220, 134;
+      --shadow-card: 0 22px 52px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(210, 245, 225, 0.06);
+      --shadow-accent: 0 12px 28px -8px rgba(94, 173, 139, 0.40);
+      --particle-1: rgba(147, 210, 182, 0.34);
+      --particle-2: rgba(178, 220, 134, 0.34);
+      --dot-grid: rgba(147, 210, 182, 0.06);
+      --scrollbar-thumb: rgba(139, 206, 176, 0.30);
+      --scrollbar-hover: rgba(139, 206, 176, 0.54);
+      --backdrop-scrim: rgba(7, 13, 10, 0.66);
+      --ok: #78D8B0;
+      --ok-soft: rgba(120, 216, 176, 0.16);
+      --danger: #F87990;
+      --danger-soft: rgba(248, 121, 144, 0.16);
+      --warn: #F0C969;
+    }
+
+    /* ---- 3. LAVENDER DUSK ---- */
+    [data-accent="lavender"] {
+      --bg-base: #F6F1FF;
+      --bg-mesh-1: rgba(186, 158, 255, 0.52);
+      --bg-mesh-2: rgba(246, 176, 220, 0.46);
+      --bg-mesh-3: rgba(164, 202, 255, 0.40);
+      --surface-card: rgba(252, 249, 255, 0.80);
+      --surface-solid: #FCF9FF;
+      --surface-elevated: rgba(254, 252, 255, 0.94);
+      --surface-soft: rgba(232, 221, 252, 0.64);
+      --surface-input: rgba(242, 235, 255, 0.88);
+      --border-main: rgba(141, 110, 230, 0.27);
+      --border-strong: rgba(131, 98, 224, 0.48);
+      --text-primary: #221738;
+      --text-secondary: #4D3D6E;
+      --text-muted: #7B6B9B;
+      --accent-1: #B298F9;
+      --accent-2: #8362E0;
+      --accent-3: #6846C4;
+      --accent-sec: #E682C1;
+      --accent-rgb: 131, 98, 224;
+      --accent-sec-rgb: 230, 130, 193;
+      --shadow-card: 0 18px 46px -18px rgba(86, 52, 160, 0.22), 0 4px 12px -4px rgba(86, 52, 160, 0.08);
+      --shadow-accent: 0 12px 26px -8px rgba(131, 98, 224, 0.48);
+      --particle-1: rgba(131, 98, 224, 0.34);
+      --particle-2: rgba(230, 130, 193, 0.42);
+      --dot-grid: rgba(131, 98, 224, 0.11);
+      --scrollbar-thumb: rgba(131, 98, 224, 0.34);
+      --scrollbar-hover: rgba(131, 98, 224, 0.56);
+      --backdrop-scrim: rgba(34, 23, 56, 0.44);
+      --ok: #3B9170;
+      --ok-soft: rgba(59, 145, 112, 0.14);
+      --danger: #D84D76;
+      --danger-soft: rgba(216, 77, 118, 0.13);
+      --warn: #CF8E20;
+    }
+
+    html.dark[data-accent="lavender"] {
+      --bg-base: #120E1F;
+      --bg-mesh-1: rgba(136, 102, 232, 0.28);
+      --bg-mesh-2: rgba(224, 112, 186, 0.18);
+      --bg-mesh-3: rgba(98, 146, 238, 0.16);
+      --surface-card: rgba(29, 23, 46, 0.78);
+      --surface-solid: #1D172E;
+      --surface-elevated: rgba(36, 29, 56, 0.94);
+      --surface-soft: rgba(52, 41, 80, 0.62);
+      --surface-input: rgba(20, 16, 33, 0.88);
+      --border-main: rgba(186, 162, 252, 0.18);
+      --border-strong: rgba(186, 162, 252, 0.44);
+      --text-primary: #F3ECFF;
+      --text-secondary: #CBBFE8;
+      --text-muted: #9385B5;
+      --accent-1: #C2ADFC;
+      --accent-2: #987AEF;
+      --accent-3: #7A5CD4;
+      --accent-sec: #EF98CF;
+      --accent-rgb: 152, 122, 239;
+      --accent-sec-rgb: 239, 152, 207;
+      --shadow-card: 0 22px 52px -18px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(226, 212, 255, 0.06);
+      --shadow-accent: 0 12px 28px -8px rgba(152, 122, 239, 0.42);
+      --particle-1: rgba(194, 173, 252, 0.34);
+      --particle-2: rgba(239, 152, 207, 0.34);
+      --dot-grid: rgba(194, 173, 252, 0.06);
+      --scrollbar-thumb: rgba(186, 162, 252, 0.32);
+      --scrollbar-hover: rgba(186, 162, 252, 0.56);
+      --backdrop-scrim: rgba(9, 6, 18, 0.68);
+      --ok: #74D4AD;
+      --ok-soft: rgba(116, 212, 173, 0.16);
+      --danger: #F87CA2;
+      --danger-soft: rgba(248, 124, 162, 0.16);
+      --warn: #F6CA73;
+    }
+
+    /* ---- 4. ROSE BERRY ---- */
+    [data-accent="rose"] {
+      --bg-base: #FFF0F5;
+      --bg-mesh-1: rgba(248, 162, 192, 0.54);
+      --bg-mesh-2: rgba(255, 202, 182, 0.48);
+      --bg-mesh-3: rgba(234, 174, 224, 0.38);
+      --surface-card: rgba(255, 249, 252, 0.80);
+      --surface-solid: #FFF9FC;
+      --surface-elevated: rgba(255, 251, 253, 0.94);
+      --surface-soft: rgba(248, 220, 232, 0.64);
+      --surface-input: rgba(255, 236, 244, 0.88);
+      --border-main: rgba(217, 95, 133, 0.28);
+      --border-strong: rgba(217, 95, 133, 0.48);
+      --text-primary: #341623;
+      --text-secondary: #683B4E;
+      --text-muted: #98667B;
+      --accent-1: #F495B2;
+      --accent-2: #D95F85;
+      --accent-3: #B94469;
+      --accent-sec: #F6A486;
+      --accent-rgb: 217, 95, 133;
+      --accent-sec-rgb: 246, 164, 134;
+      --shadow-card: 0 18px 46px -18px rgba(154, 46, 86, 0.22), 0 4px 12px -4px rgba(154, 46, 86, 0.08);
+      --shadow-accent: 0 12px 26px -8px rgba(217, 95, 133, 0.48);
+      --particle-1: rgba(217, 95, 133, 0.34);
+      --particle-2: rgba(246, 164, 134, 0.44);
+      --dot-grid: rgba(217, 95, 133, 0.11);
+      --scrollbar-thumb: rgba(217, 95, 133, 0.34);
+      --scrollbar-hover: rgba(217, 95, 133, 0.56);
+      --backdrop-scrim: rgba(52, 22, 35, 0.44);
+      --ok: #3B8F6A;
+      --ok-soft: rgba(59, 143, 106, 0.14);
+      --danger: #CC3D59;
+      --danger-soft: rgba(204, 61, 89, 0.13);
+      --warn: #CE8C20;
+    }
+
+    html.dark[data-accent="rose"] {
+      --bg-base: #1A0F15;
+      --bg-mesh-1: rgba(224, 98, 138, 0.26);
+      --bg-mesh-2: rgba(240, 152, 124, 0.16);
+      --bg-mesh-3: rgba(186, 98, 186, 0.16);
+      --surface-card: rgba(40, 22, 31, 0.78);
+      --surface-solid: #28161F;
+      --surface-elevated: rgba(49, 27, 38, 0.94);
+      --surface-soft: rgba(68, 38, 53, 0.62);
+      --surface-input: rgba(28, 16, 22, 0.88);
+      --border-main: rgba(244, 149, 178, 0.18);
+      --border-strong: rgba(244, 149, 178, 0.44);
+      --text-primary: #FCECF2;
+      --text-secondary: #E2BCCB;
+      --text-muted: #AC8193;
+      --accent-1: #F8ABC2;
+      --accent-2: #E57497;
+      --accent-3: #C9567A;
+      --accent-sec: #F7B398;
+      --accent-rgb: 229, 116, 151;
+      --accent-sec-rgb: 247, 179, 152;
+      --shadow-card: 0 22px 52px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 214, 228, 0.06);
+      --shadow-accent: 0 12px 28px -8px rgba(229, 116, 151, 0.42);
+      --particle-1: rgba(248, 171, 194, 0.34);
+      --particle-2: rgba(247, 179, 152, 0.34);
+      --dot-grid: rgba(248, 171, 194, 0.06);
+      --scrollbar-thumb: rgba(244, 149, 178, 0.32);
+      --scrollbar-hover: rgba(244, 149, 178, 0.56);
+      --backdrop-scrim: rgba(14, 6, 10, 0.68);
+      --ok: #72D3A8;
+      --ok-soft: rgba(114, 211, 168, 0.16);
+      --danger: #FA7F99;
+      --danger-soft: rgba(250, 127, 153, 0.16);
+      --warn: #F6CA73;
+    }
+
+    /* ---- 5. HONEY BUTTER ---- */
+    [data-accent="honey"] {
+      --bg-base: #FFF8E6;
+      --bg-mesh-1: rgba(252, 212, 118, 0.54);
+      --bg-mesh-2: rgba(252, 186, 138, 0.48);
+      --bg-mesh-3: rgba(232, 228, 162, 0.40);
+      --surface-card: rgba(255, 252, 242, 0.80);
+      --surface-solid: #FFFCF2;
+      --surface-elevated: rgba(255, 253, 246, 0.94);
+      --surface-soft: rgba(248, 234, 196, 0.66);
+      --surface-input: rgba(255, 246, 220, 0.88);
+      --border-main: rgba(214, 145, 31, 0.28);
+      --border-strong: rgba(214, 145, 31, 0.50);
+      --text-primary: #2E220D;
+      --text-secondary: #624D27;
+      --text-muted: #8E764B;
+      --accent-1: #F4BE55;
+      --accent-2: #D88F1A;
+      --accent-3: #B5720C;
+      --accent-sec: #EC8B5C;
+      --accent-rgb: 216, 143, 26;
+      --accent-sec-rgb: 236, 139, 92;
+      --shadow-card: 0 18px 46px -18px rgba(146, 98, 20, 0.22), 0 4px 12px -4px rgba(146, 98, 20, 0.08);
+      --shadow-accent: 0 12px 26px -8px rgba(216, 143, 26, 0.48);
+      --particle-1: rgba(216, 143, 26, 0.34);
+      --particle-2: rgba(236, 139, 92, 0.42);
+      --dot-grid: rgba(196, 136, 26, 0.11);
+      --scrollbar-thumb: rgba(216, 143, 26, 0.34);
+      --scrollbar-hover: rgba(216, 143, 26, 0.56);
+      --backdrop-scrim: rgba(46, 34, 13, 0.44);
+      --ok: #3B8F6A;
+      --ok-soft: rgba(59, 143, 106, 0.14);
+      --danger: #D6495C;
+      --danger-soft: rgba(214, 73, 92, 0.13);
+      --warn: #C27B0F;
+    }
+
+    html.dark[data-accent="honey"] {
+      --bg-base: #191309;
+      --bg-mesh-1: rgba(230, 166, 48, 0.24);
+      --bg-mesh-2: rgba(226, 128, 78, 0.17);
+      --bg-mesh-3: rgba(180, 168, 76, 0.14);
+      --surface-card: rgba(38, 30, 16, 0.78);
+      --surface-solid: #261E10;
+      --surface-elevated: rgba(47, 37, 20, 0.94);
+      --surface-soft: rgba(66, 52, 28, 0.62);
+      --surface-input: rgba(28, 22, 11, 0.88);
+      --border-main: rgba(244, 196, 98, 0.18);
+      --border-strong: rgba(244, 196, 98, 0.44);
+      --text-primary: #FCF4DF;
+      --text-secondary: #DFCFA8;
+      --text-muted: #A9956C;
+      --accent-1: #F8CC73;
+      --accent-2: #E6A130;
+      --accent-3: #C48217;
+      --accent-sec: #F29F74;
+      --accent-rgb: 230, 161, 48;
+      --accent-sec-rgb: 242, 159, 116;
+      --shadow-card: 0 22px 52px -18px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 232, 184, 0.06);
+      --shadow-accent: 0 12px 28px -8px rgba(230, 161, 48, 0.40);
+      --particle-1: rgba(248, 204, 115, 0.34);
+      --particle-2: rgba(242, 159, 116, 0.34);
+      --dot-grid: rgba(248, 204, 115, 0.06);
+      --scrollbar-thumb: rgba(244, 196, 98, 0.32);
+      --scrollbar-hover: rgba(244, 196, 98, 0.56);
+      --backdrop-scrim: rgba(12, 9, 4, 0.68);
+      --ok: #74D4AD;
+      --ok-soft: rgba(116, 212, 173, 0.16);
+      --danger: #F87990;
+      --danger-soft: rgba(248, 121, 144, 0.16);
+      --warn: #F8CC73;
+    }
+
+    /* ---- 6. OCEAN MIST ---- */
+    [data-accent="ocean"] {
+      --bg-base: #EEF7FC;
+      --bg-mesh-1: rgba(132, 206, 242, 0.52);
+      --bg-mesh-2: rgba(142, 226, 210, 0.48);
+      --bg-mesh-3: rgba(176, 192, 252, 0.38);
+      --surface-card: rgba(247, 252, 255, 0.80);
+      --surface-solid: #F7FCFF;
+      --surface-elevated: rgba(250, 253, 255, 0.94);
+      --surface-soft: rgba(212, 234, 248, 0.64);
+      --surface-input: rgba(232, 244, 252, 0.88);
+      --border-main: rgba(45, 140, 184, 0.27);
+      --border-strong: rgba(45, 140, 184, 0.48);
+      --text-primary: #112633;
+      --text-secondary: #34566B;
+      --text-muted: #5F8095;
+      --accent-1: #68BEE0;
+      --accent-2: #2D8CB8;
+      --accent-3: #1F6F96;
+      --accent-sec: #5BC2B0;
+      --accent-rgb: 45, 140, 184;
+      --accent-sec-rgb: 91, 194, 176;
+      --shadow-card: 0 18px 46px -18px rgba(24, 86, 122, 0.22), 0 4px 12px -4px rgba(24, 86, 122, 0.08);
+      --shadow-accent: 0 12px 26px -8px rgba(45, 140, 184, 0.48);
+      --particle-1: rgba(45, 140, 184, 0.34);
+      --particle-2: rgba(91, 194, 176, 0.44);
+      --dot-grid: rgba(45, 140, 184, 0.11);
+      --scrollbar-thumb: rgba(45, 140, 184, 0.34);
+      --scrollbar-hover: rgba(45, 140, 184, 0.56);
+      --backdrop-scrim: rgba(17, 38, 51, 0.44);
+      --ok: #298E78;
+      --ok-soft: rgba(41, 142, 120, 0.14);
+      --danger: #D84D65;
+      --danger-soft: rgba(216, 77, 101, 0.13);
+      --warn: #CC8E1E;
+    }
+
+    html.dark[data-accent="ocean"] {
+      --bg-base: #0C151D;
+      --bg-mesh-1: rgba(58, 152, 198, 0.26);
+      --bg-mesh-2: rgba(74, 190, 172, 0.17);
+      --bg-mesh-3: rgba(112, 134, 232, 0.16);
+      --surface-card: rgba(18, 31, 42, 0.78);
+      --surface-solid: #121F2A;
+      --surface-elevated: rgba(23, 39, 53, 0.94);
+      --surface-soft: rgba(34, 56, 74, 0.62);
+      --surface-input: rgba(13, 23, 31, 0.88);
+      --border-main: rgba(124, 200, 234, 0.18);
+      --border-strong: rgba(124, 200, 234, 0.42);
+      --text-primary: #E8F4FC;
+      --text-secondary: #B9D4E6;
+      --text-muted: #7C9BB0;
+      --accent-1: #81CDE9;
+      --accent-2: #44A2CC;
+      --accent-3: #2C82A8;
+      --accent-sec: #75D4C3;
+      --accent-rgb: 68, 162, 204;
+      --accent-sec-rgb: 117, 212, 195;
+      --shadow-card: 0 22px 52px -18px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(196, 232, 255, 0.06);
+      --shadow-accent: 0 12px 28px -8px rgba(68, 162, 204, 0.40);
+      --particle-1: rgba(129, 205, 233, 0.34);
+      --particle-2: rgba(117, 212, 195, 0.34);
+      --dot-grid: rgba(129, 205, 233, 0.06);
+      --scrollbar-thumb: rgba(124, 200, 234, 0.32);
+      --scrollbar-hover: rgba(124, 200, 234, 0.56);
+      --backdrop-scrim: rgba(6, 11, 16, 0.68);
+      --ok: #72D6BE;
+      --ok-soft: rgba(114, 214, 190, 0.16);
+      --danger: #F87990;
+      --danger-soft: rgba(248, 121, 144, 0.16);
+      --warn: #F4C96A;
+    }
+
+    /* ========== GLOBAL FULL-APP THEMED BASE ========== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(at 10% 8%, var(--bg-mesh-1) 0px, transparent 52%),
+        radial-gradient(at 92% 18%, var(--bg-mesh-2) 0px, transparent 48%),
+        radial-gradient(at 50% 96%, var(--bg-mesh-3) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      transition: background-color 0.4s ease, color 0.35s ease;
+    }
+
+    .theme-dot-grid {
+      background-image: radial-gradient(var(--dot-grid) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 35%, black 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 35%, black 35%, transparent 100%);
+    }
+
+    /* Cards & Glass Surfaces */
+    .theme-card {
+      position: relative;
+      background: var(--surface-card);
+      border: 1px solid var(--border-main);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .theme-card-main::before {
+      content: '';
+      position: absolute;
+      inset: 0 24px auto 24px;
+      height: 2px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, var(--accent-2), var(--accent-sec), transparent);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .theme-card-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-main);
+      transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .theme-card-soft:hover {
+      border-color: var(--border-strong);
+    }
+
+    .theme-modal {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-main);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: var(--text-primary);
+    }
+
+    .theme-scrim {
+      background: var(--backdrop-scrim);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .theme-input {
+      background: var(--surface-input);
+      border: 2px solid var(--border-main);
+      color: var(--text-primary);
+      transition: background-color 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.3s ease;
+    }
+
+    .theme-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.16), 0 8px 20px -10px rgba(var(--accent-rgb), 0.35);
+    }
+
+    .theme-select {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-main);
+      color: var(--text-primary);
+      transition: border-color 0.25s ease, background-color 0.35s ease;
+    }
+
+    .theme-select:focus {
+      outline: none;
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
+    }
+
+    .theme-select option {
+      background: var(--surface-solid);
+      color: var(--text-primary);
+    }
+
+    /* Typography helpers */
+    .t-primary { color: var(--text-primary); }
+    .t-secondary { color: var(--text-secondary); }
+    .t-muted { color: var(--text-muted); }
+    .t-accent { color: var(--accent-2); }
+    html.dark .t-accent { color: var(--accent-1); }
+    .t-ok { color: var(--ok); }
+    .t-danger { color: var(--danger); }
+
+    /* Buttons & Badges */
+    .theme-btn-accent {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-1), var(--accent-sec));
+      background-size: 180% 180%;
+      background-position: 0% 50%;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-accent);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-position 0.45s ease, box-shadow 0.3s ease;
+    }
+
+    .theme-btn-accent:hover {
+      background-position: 100% 50%;
+      transform: translateY(-1px);
+    }
+
+    .theme-btn-accent:active {
+      transform: scale(0.97) translateY(0);
+    }
+
+    .theme-btn-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-main);
+      color: var(--text-secondary);
+      transition: all 0.22s ease;
+    }
+
+    .theme-btn-soft:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: rgba(var(--accent-rgb), 0.12);
+    }
+
+    .theme-icon-btn {
+      background: var(--surface-card);
+      border: 1px solid var(--border-main);
+      color: var(--text-secondary);
+      box-shadow: 0 6px 16px -8px rgba(var(--accent-rgb), 0.25);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .theme-icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--accent-2);
+      transform: translateY(-1px);
+    }
+    html.dark .theme-icon-btn:hover {
+      color: var(--accent-1);
+    }
+
+    .theme-icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .theme-pill-inactive {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-main);
+      color: var(--text-secondary);
+    }
+
+    .theme-pill-inactive:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: rgba(var(--accent-rgb), 0.10);
+    }
+
+    .theme-pill-active {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18), rgba(var(--accent-sec-rgb), 0.18));
+      border: 1.5px solid var(--accent-2);
+      color: var(--text-primary);
+      box-shadow: 0 6px 18px -8px rgba(var(--accent-rgb), 0.42);
+    }
+    html.dark .theme-pill-active {
+      border-color: var(--accent-1);
+    }
+
+    .theme-badge-accent {
+      background: rgba(var(--accent-rgb), 0.14);
+      color: var(--accent-3);
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
+    }
+    html.dark .theme-badge-accent {
+      background: rgba(var(--accent-rgb), 0.20);
+      color: var(--accent-1);
+    }
+
+    .theme-badge-soft {
+      background: var(--surface-solid);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-main);
+    }
+
+    .theme-progress {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent-1), var(--accent-sec), var(--accent-2));
+      background-size: 240% 100%;
+      animation: shimmerBar 1.8s linear infinite;
+    }
+
+    .theme-queue-action:hover {
+      background: var(--surface-solid);
+      color: var(--accent-2);
+    }
+    html.dark .theme-queue-action:hover {
+      color: var(--accent-1);
+    }
+
+    .theme-danger-hover:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Sheen sweep animation on primary CTA */
+    .btn-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateX(-120%) skewX(-18deg);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transition: transform 0.7s ease;
+      pointer-events: none;
+    }
+    .btn-sheen:hover::after {
+      transform: translateX(120%) skewX(-18deg);
+    }
+
+    /* Logo Icon container */
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: var(--shadow-accent), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+    }
+    .logo-badge:hover {
+      transform: rotate(-4deg) scale(1.06);
+    }
+
+    /* Ambient blobs & particles */
+    .glow-orb-1 { background: var(--bg-mesh-1); }
+    .glow-orb-2 { background: var(--bg-mesh-2); }
+    .glow-orb-3 { background: var(--bg-mesh-3); }
+
+    .fx-particle {
+      position: absolute;
+      pointer-events: none;
+      animation-name: floatParticle;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+    }
+
+    .burst-sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: burstOut 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Toggle FX OFF cleanly */
+    html[data-fx="off"] .fx-layer,
+    html[data-fx="off"] .animate-float,
+    html[data-fx="off"] .animate-arrow-bob {
+      animation: none !important;
+    }
+    html[data-fx="off"] .fx-layer {
+      opacity: 0.25;
+    }
+    html[data-fx="off"] .fx-particle {
+      display: none !important;
+    }
+
+    /* Keyframes */
     @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-1.5deg); }
+    }
+    @keyframes arrowBob {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
+      50% { transform: translateY(2.2px); }
     }
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .animate-float {
-      animation: floatSlow 3.8s ease-in-out infinite;
+    @keyframes blobDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(26px, -20px) scale(1.08); }
+      66% { transform: translate(-20px, 16px) scale(0.94); }
     }
-    .animate-fade-up {
-      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    @keyframes floatParticle {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(0.9); opacity: 0.28; }
+      50% { transform: translateY(-18px) rotate(24deg) scale(1.18); opacity: 0.78; }
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    @keyframes shimmerBar {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 240% 50%; }
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+    @keyframes burstOut {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.15) rotate(120deg); opacity: 0; }
     }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(142, 125, 116, 0.3);
-      border-radius: 9999px;
+
+    .animate-float { animation: floatSlow 4.2s ease-in-out infinite; }
+    .animate-arrow-bob { animation: arrowBob 2.1s ease-in-out infinite; }
+    .animate-fade-up { animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-blob { animation: blobDrift 14s ease-in-out infinite; }
+    .animate-blob-delay { animation: blobDrift 18s ease-in-out infinite reverse; }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
+
+    /* Custom themed scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
   </style>
 </head>
 
-<body class="bg-cream-100 text-cocoa-900 dark:bg-cocoa-900 dark:text-cream-100 font-sans antialiased min-h-screen transition-colors duration-300 selection:bg-peach-500/20 selection:text-peach-600 overflow-x-hidden">
+<body class="font-sans antialiased min-h-screen overflow-x-hidden">
 
-  <!-- Soft Ambient Background Glows -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
-    <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-peach-400/15 dark:bg-peach-500/10 blur-3xl"></div>
-    <div class="absolute top-1/3 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-sage-400/15 dark:bg-sage-500/10 blur-3xl"></div>
-    <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-honey-400/15 dark:bg-honey-500/5 blur-3xl"></div>
+  <!-- ==================== FULL-VIEWPORT ANIMATED BACKDROP ==================== -->
+  <div class="fx-layer fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+    <div class="theme-dot-grid absolute inset-0"></div>
+    <div class="glow-orb-1 absolute -top-28 -left-24 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full blur-3xl animate-blob transition-colors duration-500"></div>
+    <div class="glow-orb-2 absolute top-1/3 -right-24 w-80 h-80 sm:w-[26rem] sm:h-[26rem] rounded-full blur-3xl animate-blob-delay transition-colors duration-500"></div>
+    <div class="glow-orb-3 absolute -bottom-28 left-1/4 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full blur-3xl animate-blob transition-colors duration-500"></div>
+    <div id="particleField" class="absolute inset-0"></div>
   </div>
 
-  <!-- Main Container -->
+  <!-- ==================== MAIN CONTAINER ==================== -->
   <div class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex flex-col min-h-screen">
 
     <!-- ==================== HEADER ==================== -->
-    <header class="flex items-center justify-between gap-2 mb-5 sm:mb-7">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-peach-400 to-peach-500 shadow-cozy flex items-center justify-center text-white animate-float shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-            <path d="M12 11v6"/>
-            <path d="m9.5 14.5 2.5 2.5 2.5-2.5"/>
+    <header class="relative flex items-center justify-between gap-2 mb-5 sm:mb-7 animate-fade-up">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <!-- Custom Animated Video Downloader Logo -->
+        <div class="logo-badge w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-white animate-float shrink-0 select-none">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <!-- Soft video screen frame -->
+            <rect x="5" y="7" width="26" height="22" rx="7" fill="white" fill-opacity="0.22" stroke="white" stroke-opacity="0.52" stroke-width="1.3"/>
+            <!-- Animated bouncing download arrow -->
+            <g class="animate-arrow-bob">
+              <path d="M18 11.2v10.5M13.2 17.5L18 22.3l4.8-4.8" stroke="white" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- Tray bar -->
+            <path d="M12.2 25.3h11.6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Tiny sparkle accent -->
+            <path d="M29.2 4.4l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#FFF7DA"/>
           </svg>
         </div>
+
         <div class="min-w-0">
-          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-cocoa-900 dark:text-cream-50 leading-tight">
-            Download
+          <h1 class="t-primary text-base sm:text-2xl font-extrabold tracking-tight leading-tight truncate">
+            Video Downloader
           </h1>
-          <p class="text-[11px] sm:text-xs text-cocoa-400 dark:text-cocoa-300 truncate">
+          <p class="t-muted text-[11px] sm:text-xs font-medium truncate">
             Save Pinterest, Insta &amp; any video link
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Top-Right Action Icons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Theme Studio Button -->
+        <button
+          id="accentToggleBtn"
+          type="button"
+          title="Themes & Effects"
+          aria-label="Open Themes and Effects"
+          class="theme-icon-btn w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center t-accent"
+        >
+          <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".6" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".6" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".6" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".6" fill="currentColor"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+          </svg>
+        </button>
+
+        <!-- Backend Settings Button -->
         <button
           id="openSettingsBtn"
           type="button"
-          title="Connect Backend API"
-          class="relative p-2.5 rounded-2xl bg-white/90 dark:bg-cocoa-800 border border-cream-300 dark:border-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:border-peach-400 hover:text-peach-500 transition-all shadow-sm active:scale-95"
-          aria-label="Open Backend Settings"
+          title="Server Settings"
+          aria-label="Open Server Settings"
+          class="theme-icon-btn relative w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center"
         >
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
             <circle cx="12" cy="12" r="3"/>
           </svg>
-          <span id="apiStatusDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sage-500 ring-2 ring-white dark:ring-cocoa-800"></span>
+          <span
+            id="apiStatusDot"
+            title="Server status"
+            class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2"
+            style="--tw-ring-color: var(--surface-solid);"
+          ></span>
         </button>
 
+        <!-- Light / Dark Quick Toggle -->
         <button
           id="themeToggleBtn"
           type="button"
-          title="Toggle Cozy Dark Mode"
-          class="p-2.5 rounded-2xl bg-white/90 dark:bg-cocoa-800 border border-cream-300 dark:border-cocoa-700 text-cocoa-600 dark:text-honey-400 hover:border-peach-400 transition-all shadow-sm active:scale-95"
-          aria-label="Toggle Dark Mode"
+          title="Light / Dark Mode"
+          aria-label="Toggle Light or Dark Mode"
+          class="theme-icon-btn w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center"
         >
-          <svg id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
           </svg>
-          <svg id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5 hidden dark:block" style="color: var(--accent-sec);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
           </svg>
@@ -159,17 +939,19 @@
       </div>
     </header>
 
-    <!-- ==================== MAIN DOWNLOADER CARD ==================== -->
+    <!-- ==================== MAIN CONTENT ==================== -->
     <main class="flex-1 space-y-5">
-      <section class="bg-white/90 dark:bg-cocoa-800/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 border border-cream-300/80 dark:border-cocoa-700 shadow-cozy dark:shadow-cozy-dark">
 
-        <!-- Platform Selector Pills -->
+      <!-- MAIN DOWNLOADER CARD -->
+      <section class="theme-card theme-card-main rounded-3xl p-4 sm:p-6 animate-fade-up" style="animation-delay: 60ms;">
+
+        <!-- Compact Side-by-Side Platform Selector -->
         <div class="mb-4">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-cocoa-400 dark:text-cocoa-300">
+            <span class="t-muted text-[10px] font-bold uppercase tracking-wider">
               Select Platform
             </span>
-            <span id="autoDetectBadge" class="text-[11px] font-medium text-peach-500 dark:text-peach-400 opacity-0 transition-opacity duration-200">
+            <span id="autoDetectBadge" class="t-accent text-[11px] font-bold opacity-0 transition-opacity duration-200">
               Auto-detected!
             </span>
           </div>
@@ -178,7 +960,7 @@
             <button
               type="button"
               data-platform="pinterest"
-              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap bg-cream-100 dark:bg-cocoa-700/60 border-cream-300 dark:border-cocoa-600 text-cocoa-600 dark:text-cream-200 hover:border-peach-400"
+              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all active:scale-95 whitespace-nowrap"
             >
               <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.35-4.23-2.96 0-4.7 2.22-4.7 4.52 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.31-.25 1.04-.29 1.18-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.62-2.28 6.53-5.45 6.53-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z"/>
@@ -189,7 +971,7 @@
             <button
               type="button"
               data-platform="instagram"
-              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap bg-cream-100 dark:bg-cocoa-700/60 border-cream-300 dark:border-cocoa-600 text-cocoa-600 dark:text-cream-200 hover:border-peach-400"
+              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all active:scale-95 whitespace-nowrap"
             >
               <svg class="w-3.5 h-3.5 text-pink-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
@@ -202,9 +984,9 @@
             <button
               type="button"
               data-platform="videolink"
-              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap bg-cream-100 dark:bg-cocoa-700/60 border-cream-300 dark:border-cocoa-600 text-cocoa-600 dark:text-cream-200 hover:border-sage-500"
+              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all active:scale-95 whitespace-nowrap"
             >
-              <svg class="w-3.5 h-3.5 text-sage-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-3.5 h-3.5 t-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="6 3 20 12 6 21 6 3"/>
               </svg>
               <span>Video Link</span>
@@ -212,10 +994,10 @@
           </div>
         </div>
 
-        <!-- Link Input Form -->
-        <form id="downloadForm" class="space-y-3.5">
-          <div class="relative group w-full">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cocoa-400 group-focus-within:text-peach-500 transition-colors">
+        <!-- Stretched Input Form + GO Button -->
+        <form id="downloadForm" class="space-y-3.5" novalidate>
+          <div class="relative w-full">
+            <div class="t-muted absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
               <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
@@ -225,28 +1007,29 @@
             <input
               id="urlInput"
               type="url"
+              inputmode="url"
               autocomplete="off"
               spellcheck="false"
               placeholder="Paste Pinterest, Insta, Reel, Shorts or any video link..."
-              class="w-full pl-10 pr-24 py-4 rounded-2xl bg-cream-100 dark:bg-cocoa-900/80 border-2 border-cream-300 dark:border-cocoa-700 text-xs sm:text-sm text-cocoa-900 dark:text-cream-50 placeholder-cocoa-400 focus:outline-none focus:border-peach-400 dark:focus:border-peach-400 transition-all"
+              class="theme-input w-full pl-10 pr-24 py-4 rounded-2xl text-xs sm:text-sm font-medium"
             />
 
             <div class="absolute inset-y-0 right-1.5 flex items-center gap-1">
               <button
                 id="clearInputBtn"
                 type="button"
-                class="hidden p-1.5 rounded-xl text-cocoa-400 hover:text-peach-500 hover:bg-cream-200 dark:hover:bg-cocoa-700 transition-colors"
+                class="hidden p-1.5 rounded-xl t-muted hover:opacity-100 transition-opacity"
                 title="Clear link"
                 aria-label="Clear link"
               >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
                 </svg>
               </button>
               <button
                 id="goBtn"
                 type="submit"
-                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide text-white bg-gradient-to-r from-peach-500 to-peach-400 hover:from-peach-600 hover:to-peach-500 shadow-sm transition-all active:scale-95"
+                class="theme-btn-accent btn-sheen px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide"
               >
                 GO
               </button>
@@ -255,27 +1038,27 @@
 
           <!-- Quality Options Row -->
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-medium text-cocoa-400 mr-1">Quality:</span>
-            <button type="button" data-quality="1080p" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-peach-500 text-white shadow-sm">
+            <span class="t-muted text-xs font-semibold mr-1">Quality:</span>
+            <button type="button" data-quality="1080p" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95">
               HD 1080p
             </button>
-            <button type="button" data-quality="720p" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-cream-200/80 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:bg-cream-300 dark:hover:bg-cocoa-600">
+            <button type="button" data-quality="720p" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95">
               720p
             </button>
-            <button type="button" data-quality="audio" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-cream-200/80 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:bg-cream-300 dark:hover:bg-cocoa-600">
+            <button type="button" data-quality="audio" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95">
               Audio MP3
             </button>
           </div>
         </form>
 
         <!-- Cozy Loading Progress Bar -->
-        <div id="loadingBox" class="hidden mt-5 p-4 rounded-2xl bg-cream-100 dark:bg-cocoa-900/70 border border-cream-300 dark:border-cocoa-700 animate-fade-up">
-          <div class="flex items-center justify-between text-xs font-semibold mb-2">
-            <span id="loadingMessage" class="text-cocoa-600 dark:text-cream-200">Loading your video...</span>
-            <span id="loadingPercent" class="text-peach-500">35%</span>
+        <div id="loadingBox" class="hidden theme-card-soft mt-5 p-4 rounded-2xl animate-fade-up">
+          <div class="flex items-center justify-between gap-2 text-xs font-semibold mb-2">
+            <span id="loadingMessage" class="t-secondary truncate">Loading your video...</span>
+            <span id="loadingPercent" class="t-accent font-bold shrink-0">35%</span>
           </div>
-          <div class="w-full h-2.5 rounded-full bg-cream-300 dark:bg-cocoa-700 overflow-hidden">
-            <div id="loadingBar" class="h-full rounded-full bg-gradient-to-r from-peach-400 to-sage-400 transition-all duration-300" style="width: 35%;"></div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--surface-input);">
+            <div id="loadingBar" class="theme-progress h-full rounded-full transition-all duration-500" style="width: 35%;"></div>
           </div>
         </div>
 
@@ -283,14 +1066,14 @@
         <div id="resultBox" class="hidden mt-5 animate-fade-up"></div>
       </section>
 
-      <!-- ==================== SAVED COZY QUEUE / HISTORY ==================== -->
-      <section class="bg-white/80 dark:bg-cocoa-800/80 backdrop-blur-md rounded-3xl p-5 sm:p-6 border border-cream-300/80 dark:border-cocoa-700 shadow-cozy dark:shadow-cozy-dark">
+      <!-- SAVED COZY QUEUE -->
+      <section class="theme-card rounded-3xl p-5 sm:p-6 animate-fade-up" style="animation-delay: 120ms;">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-2.5">
-            <h2 class="text-base sm:text-lg font-bold text-cocoa-900 dark:text-cream-50">
-              Saved Cozy Queue
+            <h2 class="t-primary text-base sm:text-lg font-bold">
+              Saved Queue
             </h2>
-            <span id="queueCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cream-200 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200">
+            <span id="queueCount" class="theme-badge-accent text-xs font-extrabold px-2.5 py-0.5 rounded-full">
               0
             </span>
           </div>
@@ -299,7 +1082,7 @@
             <select
               id="queueFilter"
               aria-label="Filter saved links"
-              class="text-xs font-semibold px-3 py-2 rounded-xl bg-cream-100 dark:bg-cocoa-900 border border-cream-300 dark:border-cocoa-700 text-cocoa-600 dark:text-cream-200 focus:outline-none focus:border-peach-400"
+              class="theme-select text-xs font-semibold px-3 py-2 rounded-xl"
             >
               <option value="all">All Platforms</option>
               <option value="pinterest">Pinterest</option>
@@ -310,7 +1093,7 @@
             <button
               id="clearQueueBtn"
               type="button"
-              class="hidden text-xs font-semibold px-3 py-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+              class="hidden theme-danger-hover t-danger text-xs font-semibold px-3 py-2 rounded-xl transition-colors"
             >
               Clear All
             </button>
@@ -320,13 +1103,13 @@
         <div id="queueList" class="space-y-2.5"></div>
 
         <div id="emptyQueueState" class="py-8 text-center">
-          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-cream-200/80 dark:bg-cocoa-700/70 flex items-center justify-center text-cocoa-400">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <div class="theme-card-soft w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center t-accent">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
             </svg>
           </div>
-          <p class="text-sm font-semibold text-cocoa-600 dark:text-cream-200">Your queue is cozy and empty</p>
-          <p class="text-xs text-cocoa-400 mt-1 max-w-xs mx-auto">
+          <p class="t-secondary text-sm font-bold">Your queue is empty</p>
+          <p class="t-muted text-xs mt-1 max-w-xs mx-auto">
             Paste any video link above to preview, download, or save it here for quick access.
           </p>
         </div>
@@ -334,74 +1117,156 @@
     </main>
 
     <!-- ==================== FOOTER ==================== -->
-    <footer class="mt-8 pt-4 text-center text-xs text-cocoa-400">
+    <footer class="mt-8 pt-4 text-center text-xs t-muted">
       <p>Made with warmth · Respect creators &amp; copyright when saving media.</p>
     </footer>
+  </div>
+
+  <!-- ==================== THEME STUDIO MODAL ==================== -->
+  <div
+    id="themeModal"
+    class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 theme-scrim"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="themeStudioTitle"
+  >
+    <div class="theme-modal w-full max-w-md rounded-3xl p-5 sm:p-6 animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="logo-badge w-9 h-9 rounded-xl flex items-center justify-center text-white">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".6" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".6" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".6" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".6" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="themeStudioTitle" class="t-primary text-base font-extrabold leading-tight">
+              Themes &amp; Effects
+            </h3>
+            <p class="t-muted text-[11px] font-medium">
+              Updates the whole app &amp; icon live
+            </p>
+          </div>
+        </div>
+        <button
+          id="closeThemeModalBtn"
+          type="button"
+          class="theme-btn-soft p-2 rounded-xl"
+          aria-label="Close themes"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Light / Dark Mode Switcher -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl mb-4" style="background: var(--surface-soft); border: 1px solid var(--border-main);">
+        <button id="modeLightBtn" type="button" class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span>Light</span>
+        </button>
+        <button id="modeDarkBtn" type="button" class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span>Dark</span>
+        </button>
+      </div>
+
+      <!-- Full-App Color Palette Grid -->
+      <p class="t-muted text-[10px] font-bold uppercase tracking-wider mb-2">
+        Color Palette
+      </p>
+      <div id="themeSwatches" class="grid grid-cols-2 gap-2.5 mb-4"></div>
+
+      <!-- Motion & Particles Toggle -->
+      <div class="theme-card-soft flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl">
+        <div>
+          <p class="t-primary text-xs font-bold">Animations &amp; Sparkles</p>
+          <p class="t-muted text-[11px]">Ambient glows, particles &amp; micro-effects</p>
+        </div>
+        <button
+          id="fxToggleBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all active:scale-95"
+        >
+          ON
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== BACKEND API SETTINGS MODAL ==================== -->
   <div
     id="settingsModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa-900/50 backdrop-blur-sm"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 theme-scrim"
     role="dialog"
     aria-modal="true"
     aria-labelledby="settingsTitle"
   >
-    <div class="w-full max-w-md bg-white dark:bg-cocoa-800 rounded-3xl p-6 border border-cream-300 dark:border-cocoa-700 shadow-cozy-lg animate-fade-up">
+    <div class="theme-modal w-full max-w-md rounded-3xl p-6 animate-fade-up">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-sage-400/20 text-sage-600 dark:text-sage-400 flex items-center justify-center">
+          <div class="theme-badge-accent w-9 h-9 rounded-xl flex items-center justify-center">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>
             </svg>
           </div>
-          <h3 id="settingsTitle" class="text-lg font-bold text-cocoa-900 dark:text-cream-50">
-            Custom Backend API
-          </h3>
+          <div>
+            <h3 id="settingsTitle" class="t-primary text-base sm:text-lg font-extrabold leading-tight">
+              Backend API Settings
+            </h3>
+            <p id="serverStatusText" class="t-ok text-[11px] font-semibold">
+              Connected to your Render server
+            </p>
+          </div>
         </div>
         <button
           id="closeSettingsBtn"
           type="button"
-          class="p-2 rounded-xl text-cocoa-400 hover:text-cocoa-900 dark:hover:text-white hover:bg-cream-100 dark:hover:bg-cocoa-700"
+          class="theme-btn-soft p-2 rounded-xl"
           aria-label="Close settings"
         >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <p class="text-xs sm:text-sm text-cocoa-400 dark:text-cocoa-300 leading-relaxed mb-4">
-        Direct <code class="px-1.5 py-0.5 rounded bg-cream-200 dark:bg-cocoa-700 text-cocoa-800 dark:text-cream-100">.mp4</code> links work immediately in your browser. For Pinterest, Instagram, or social video links, connect a backend resolver API below.
+      <p class="t-muted text-xs sm:text-sm leading-relaxed mb-4">
+        Your Render server is pre-connected by default, so this works on every phone automatically without pasting any link again.
       </p>
 
       <div class="space-y-3 mb-5">
-        <label for="backendUrlInput" class="block text-xs font-semibold text-cocoa-600 dark:text-cream-200">
-          Resolver Endpoint URL (POST JSON)
+        <label for="backendUrlInput" class="t-secondary block text-xs font-bold">
+          Resolver Endpoint URL
         </label>
         <input
           id="backendUrlInput"
           type="url"
-          placeholder="e.g. http://localhost:4000/api/resolve"
-          class="w-full px-4 py-3 rounded-2xl bg-cream-100 dark:bg-cocoa-900 border border-cream-300 dark:border-cocoa-700 text-sm focus:outline-none focus:border-peach-400"
+          placeholder="https://video-downloader-ikdc.onrender.com/api/resolve"
+          class="theme-input w-full px-4 py-3 rounded-2xl text-xs sm:text-sm"
         />
-        <div class="p-3 rounded-2xl bg-cream-100 dark:bg-cocoa-900/70 border border-cream-200 dark:border-cocoa-700 text-[11px] text-cocoa-400 leading-relaxed">
-          <span class="font-semibold text-cocoa-600 dark:text-cream-200 block mb-1">Expected API Contract:</span>
-          Request: <code>POST { url, platform, quality }</code><br/>
-          Response: <code>{ downloadUrl, title, type: "video"|"image" }</code>
+        <div class="theme-card-soft p-3 rounded-2xl text-[11px] t-muted leading-relaxed">
+          <span class="t-secondary font-bold block mb-0.5">Note:</span>
+          Free Render servers sleep after 15 min idle, so the first video can take 20–35 seconds to wake up.
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-2">
+      <div class="flex items-center justify-between gap-2">
         <button
           id="disconnectApiBtn"
           type="button"
-          class="px-4 py-2.5 rounded-xl text-xs font-semibold text-cocoa-400 hover:text-rose-500 transition-colors"
+          class="theme-btn-soft px-3.5 py-2.5 rounded-xl text-xs font-bold"
         >
-          Reset
+          Use Default
         </button>
         <button
           id="saveSettingsBtn"
           type="button"
-          class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-peach-500 hover:bg-peach-600 shadow-sm transition-all active:scale-95"
+          class="theme-btn-accent btn-sheen px-5 py-2.5 rounded-xl text-sm font-bold"
         >
           Save Endpoint
         </button>
@@ -412,30 +1277,31 @@
   <!-- ==================== CLEAR QUEUE CONFIRMATION MODAL ==================== -->
   <div
     id="confirmModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa-900/50 backdrop-blur-sm"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 theme-scrim"
     role="dialog"
     aria-modal="true"
   >
-    <div class="w-full max-w-xs bg-white dark:bg-cocoa-800 rounded-3xl p-6 border border-cream-300 dark:border-cocoa-700 shadow-cozy-lg text-center animate-fade-up">
-      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-100 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center">
+    <div class="theme-modal w-full max-w-xs rounded-3xl p-6 text-center animate-fade-up">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center t-danger" style="background: var(--danger-soft);">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
         </svg>
       </div>
-      <h3 class="text-base font-bold text-cocoa-900 dark:text-cream-50 mb-1">Clear Saved Queue?</h3>
-      <p class="text-xs text-cocoa-400 mb-5">All saved links in your Cozy Queue will be removed.</p>
+      <h3 class="t-primary text-base font-extrabold mb-1">Clear Saved Queue?</h3>
+      <p class="t-muted text-xs mb-5">All saved links in your queue will be removed.</p>
       <div class="flex items-center justify-center gap-2">
         <button
           id="cancelClearBtn"
           type="button"
-          class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-cream-200 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:opacity-90"
+          class="theme-btn-soft flex-1 py-2.5 rounded-xl text-xs font-bold"
         >
           Cancel
         </button>
         <button
           id="confirmClearBtn"
           type="button"
-          class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-rose-500 text-white hover:bg-rose-600"
+          class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white transition-transform active:scale-95"
+          style="background: var(--danger);"
         >
           Yes, Clear
         </button>
@@ -454,29 +1320,39 @@
     (function () {
       'use strict';
 
+      const DEFAULT_BACKEND_API = 'https://video-downloader-ikdc.onrender.com/api/resolve';
+
       const STORAGE_KEYS = {
-        QUEUE: 'cozydrop_saved_queue_v1',
-        THEME: 'cozydrop_theme_v1',
-        API: 'cozydrop_backend_api_v1',
+        QUEUE: 'videodownloader_queue_v2',
+        THEME: 'videodownloader_theme_v2',
+        ACCENT: 'videodownloader_accent_v2',
+        FX: 'videodownloader_fx_v1',
+        API: 'videodownloader_api_v2',
       };
+
+      const ACCENT_THEMES = [
+        { id: 'peach', label: 'Peach Latte', c1: '#F3A287', c2: '#E07A5F', bgL: '#FFF5EC', bgD: '#19110E', sec: '#F2BA63' },
+        { id: 'matcha', label: 'Matcha Sage', c1: '#7BC2A2', c2: '#4B9173', bgL: '#F1F8F1', bgD: '#0E1713', sec: '#9AC970' },
+        { id: 'lavender', label: 'Lavender Dusk', c1: '#B298F9', c2: '#8362E0', bgL: '#F6F1FF', bgD: '#120E1F', sec: '#E682C1' },
+        { id: 'rose', label: 'Rose Berry', c1: '#F495B2', c2: '#D95F85', bgL: '#FFF0F5', bgD: '#1A0F15', sec: '#F6A486' },
+        { id: 'honey', label: 'Honey Butter', c1: '#F4BE55', c2: '#D88F1A', bgL: '#FFF8E6', bgD: '#191309', sec: '#EC8B5C' },
+        { id: 'ocean', label: 'Ocean Mist', c1: '#68BEE0', c2: '#2D8CB8', bgL: '#EEF7FC', bgD: '#0C151D', sec: '#5BC2B0' },
+      ];
 
       const PLATFORMS = {
         pinterest: {
           name: 'Pinterest',
-          badgeBg: 'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300',
-          accentBorder: 'border-rose-400 dark:border-rose-400 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300',
-          patterns: [/pinterest\./i, /pin\.it/i, /pinimg\.com/i],
+          badgeBg: 'bg-rose-500/15 text-rose-600 dark:text-rose-300',
+          patterns: [/pinterest\./i, /pin\.it/i],
         },
         instagram: {
           name: 'Instagram',
-          badgeBg: 'bg-pink-100 dark:bg-pink-500/20 text-pink-600 dark:text-pink-300',
-          accentBorder: 'border-pink-400 dark:border-pink-400 bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-300',
+          badgeBg: 'bg-pink-500/15 text-pink-600 dark:text-pink-300',
           patterns: [/instagram\.com/i, /instagr\.am/i],
         },
         videolink: {
           name: 'Video Link',
-          badgeBg: 'bg-sage-400/20 text-sage-600 dark:text-sage-400',
-          accentBorder: 'border-sage-500 dark:border-sage-400 bg-sage-400/15 text-sage-600 dark:text-sage-400',
+          badgeBg: 'theme-badge-accent',
           patterns: [
             /youtube\.com/i,
             /youtu\.be/i,
@@ -499,13 +1375,23 @@
       const state = {
         selectedPlatform: 'pinterest',
         selectedQuality: '1080p',
-        backendApiUrl: '',
+        backendApiUrl: DEFAULT_BACKEND_API,
+        mode: 'light',
+        accent: 'peach',
+        fxEnabled: true,
         queue: [],
         currentResult: null,
         isLoading: false,
       };
 
+      let manifestBlobUrl = null;
+
       const el = {
+        themeColorMeta: document.getElementById('themeColorMeta'),
+        manifestLink: document.getElementById('manifestLink'),
+        faviconLink: document.getElementById('faviconLink'),
+        appleTouchIconLink: document.getElementById('appleTouchIconLink'),
+        particleField: document.getElementById('particleField'),
         urlInput: document.getElementById('urlInput'),
         clearInputBtn: document.getElementById('clearInputBtn'),
         goBtn: document.getElementById('goBtn'),
@@ -524,8 +1410,16 @@
         clearQueueBtn: document.getElementById('clearQueueBtn'),
         emptyQueueState: document.getElementById('emptyQueueState'),
         themeToggleBtn: document.getElementById('themeToggleBtn'),
+        accentToggleBtn: document.getElementById('accentToggleBtn'),
+        themeModal: document.getElementById('themeModal'),
+        closeThemeModalBtn: document.getElementById('closeThemeModalBtn'),
+        modeLightBtn: document.getElementById('modeLightBtn'),
+        modeDarkBtn: document.getElementById('modeDarkBtn'),
+        themeSwatches: document.getElementById('themeSwatches'),
+        fxToggleBtn: document.getElementById('fxToggleBtn'),
         openSettingsBtn: document.getElementById('openSettingsBtn'),
         apiStatusDot: document.getElementById('apiStatusDot'),
+        serverStatusText: document.getElementById('serverStatusText'),
         settingsModal: document.getElementById('settingsModal'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
         backendUrlInput: document.getElementById('backendUrlInput'),
@@ -537,6 +1431,7 @@
         toastContainer: document.getElementById('toastContainer'),
       };
 
+      /* ========== HELPERS ========== */
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -546,25 +1441,107 @@
           .replace(/'/g, '&#39;');
       }
 
+      function isValidUrl(str) {
+        try {
+          const parsed = new URL(str);
+          return ['http:', 'https:', 'blob:'].includes(parsed.protocol);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function safeHref(url) {
+        return isValidUrl(url) ? escapeHtml(url) : '#';
+      }
+
       function showToast(message, type = 'info') {
-        const styles = {
-          success: 'bg-sage-600 text-white',
-          error: 'bg-rose-600 text-white',
-          warning: 'bg-honey-500 text-cocoa-900',
-          info: 'bg-cocoa-900 dark:bg-cream-50 text-cream-50 dark:text-cocoa-900',
+        const bgMap = {
+          success: 'background: var(--ok); color: #ffffff;',
+          error: 'background: var(--danger); color: #ffffff;',
+          warning: 'background: var(--accent-sec); color: #24180B;',
+          info: 'background: var(--text-primary); color: var(--bg-base);',
         };
         const toast = document.createElement('div');
-        toast.className = `px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-cozy-lg animate-fade-up ${styles[type] || styles.info}`;
+        toast.className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-xl animate-fade-up text-center';
+        toast.setAttribute('style', bgMap[type] || bgMap.info);
         toast.textContent = message;
         el.toastContainer.appendChild(toast);
         setTimeout(() => {
           toast.style.opacity = '0';
-          toast.style.transition = 'opacity 250ms ease';
+          toast.style.transform = 'translateY(6px)';
+          toast.style.transition = 'opacity 250ms ease, transform 250ms ease';
           setTimeout(() => toast.remove(), 260);
-        }, 2800);
+        }, 3000);
       }
 
-      function copyTextToClipboard(text) {
+      function spawnSparkleBurst(anchorEl) {
+        if (!state.fxEnabled || !anchorEl) return;
+        const rect = anchorEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const theme = ACCENT_THEMES.find((t) => t.id === state.accent) || ACCENT_THEMES[0];
+        const colors = [theme.c1, theme.c2, theme.sec, '#FFFFFF'];
+
+        for (let i = 0; i < 12; i++) {
+          const node = document.createElement('span');
+          const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.28;
+          const dist = 42 + Math.random() * 58;
+          const tx = Math.round(Math.cos(angle) * dist);
+          const ty = Math.round(Math.sin(angle) * dist - 14);
+          const size = 9 + Math.round(Math.random() * 7);
+          const color = colors[i % colors.length];
+
+          node.className = 'burst-sparkle';
+          node.style.left = `${cx}px`;
+          node.style.top = `${cy}px`;
+          node.style.setProperty('--tx', `${tx}px`);
+          node.style.setProperty('--ty', `${ty}px`);
+          node.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3z"/></svg>`;
+          document.body.appendChild(node);
+          setTimeout(() => node.remove(), 900);
+        }
+      }
+
+      function buildAmbientParticles() {
+        if (!el.particleField) return;
+        const dots = [
+          { top: '12%', left: '8%', s: 14, d: '6.5s', delay: '0s', type: 'star', c: 1 },
+          { top: '20%', left: '87%', s: 16, d: '7.5s', delay: '1.2s', type: 'star', c: 2 },
+          { top: '42%', left: '5%', s: 10, d: '8.2s', delay: '2.1s', type: 'dot', c: 1 },
+          { top: '52%', left: '92%', s: 12, d: '6.8s', delay: '0.6s', type: 'ring', c: 2 },
+          { top: '72%', left: '11%', s: 15, d: '7.9s', delay: '1.7s', type: 'star', c: 2 },
+          { top: '78%', left: '84%', s: 11, d: '6.4s', delay: '2.6s', type: 'dot', c: 1 },
+          { top: '8%', left: '46%', s: 9, d: '8.5s', delay: '0.8s', type: 'ring', c: 1 },
+          { top: '34%', left: '78%', s: 11, d: '7.2s', delay: '3.0s', type: 'star', c: 1 },
+          { top: '88%', left: '42%', s: 12, d: '7.6s', delay: '1.4s', type: 'star', c: 2 },
+          { top: '63%', left: '24%', s: 7, d: '9.0s', delay: '2.2s', type: 'dot', c: 2 },
+        ];
+
+        el.particleField.innerHTML = dots
+          .map((p) => {
+            const colorVar = p.c === 1 ? 'var(--particle-1)' : 'var(--particle-2)';
+            let shape = '';
+            if (p.type === 'star') {
+              shape = `<svg width="${p.s}" height="${p.s}" viewBox="0 0 24 24" fill="${colorVar}"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>`;
+            } else if (p.type === 'ring') {
+              shape = `<svg width="${p.s}" height="${p.s}" viewBox="0 0 24 24" fill="none" stroke="${colorVar}" stroke-width="3"><circle cx="12" cy="12" r="8"/></svg>`;
+            } else {
+              shape = `<svg width="${p.s}" height="${p.s}" viewBox="0 0 24 24" fill="${colorVar}"><circle cx="12" cy="12" r="9"/></svg>`;
+            }
+            return `<span class="fx-particle" style="top:${p.top};left:${p.left};animation-duration:${p.d};animation-delay:${p.delay};">${shape}</span>`;
+          })
+          .join('');
+      }
+
+      async function copyTextToClipboard(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            showToast('Link copied!', 'success');
+            return;
+          }
+        } catch (_) {}
+
         try {
           const ta = document.createElement('textarea');
           ta.value = text;
@@ -577,6 +1554,19 @@
           showToast('Link copied!', 'success');
         } catch (_) {
           showToast('Could not copy link.', 'error');
+        }
+      }
+
+      function normalizeApiUrl(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed || !isValidUrl(trimmed)) return '';
+        try {
+          const parsed = new URL(trimmed);
+          const cleanPath = parsed.pathname.replace(/\/+$/, '');
+          parsed.pathname = cleanPath || '/api/resolve';
+          return parsed.toString();
+        } catch (_) {
+          return trimmed;
         }
       }
 
@@ -594,15 +1584,6 @@
 
       function getDirectMediaType(url) {
         return /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url) ? 'image' : 'video';
-      }
-
-      function isValidUrl(str) {
-        try {
-          const parsed = new URL(str);
-          return ['http:', 'https:', 'blob:'].includes(parsed.protocol);
-        } catch {
-          return false;
-        }
       }
 
       function getEmbedPreview(url) {
@@ -667,10 +1648,144 @@
         return new Date(timestamp).toLocaleDateString();
       }
 
+      /* ========== DYNAMIC APP ICON & PWA MANIFEST ========== */
+      function buildIconDataUrl(c1, c2, size) {
+        const svg =
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}">` +
+          `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+          `<stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>` +
+          `</linearGradient></defs>` +
+          `<rect width="64" height="64" rx="18" fill="url(#g)"/>` +
+          `<rect x="11" y="13" width="42" height="38" rx="12" fill="white" fill-opacity="0.22" stroke="white" stroke-opacity="0.48" stroke-width="1.5"/>` +
+          `<path d="M32 19v19M23 30l9 9 9-9M20 45h24" stroke="white" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` +
+          `<path d="M48 11l1.4 3.4L53 16l-3.6 1.4L48 21l-1.4-3.6L43 16l3.6-1.6z" fill="#FFF7DA"/>` +
+          `</svg>`;
+        return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+      }
+
+      function updateManifest(theme) {
+        try {
+          const iconUrl = buildIconDataUrl(theme.c1, theme.c2, 192);
+          const manifest = {
+            name: 'Video Downloader',
+            short_name: 'Video DL',
+            start_url: '.',
+            display: 'standalone',
+            background_color: state.mode === 'dark' ? theme.bgD : theme.bgL,
+            theme_color: theme.c2,
+            icons: [
+              { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            ],
+          };
+          if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          manifestBlobUrl = URL.createObjectURL(blob);
+          if (el.manifestLink) el.manifestLink.setAttribute('href', manifestBlobUrl);
+        } catch (_) {}
+      }
+
+      /* ========== FULL-APP THEME, MODE & FX ENGINE ========== */
+      function renderThemeSwatches() {
+        const isDark = state.mode === 'dark';
+        el.themeSwatches.innerHTML = ACCENT_THEMES.map((t) => {
+          const isActive = t.id === state.accent;
+          const previewBg = isDark ? t.bgD : t.bgL;
+          return `
+            <button
+              type="button"
+              data-accent-choice="${t.id}"
+              class="flex flex-col gap-2 p-2.5 rounded-2xl text-left transition-all active:scale-95 border"
+              style="
+                background: ${previewBg};
+                border-color: ${isActive ? t.c2 : 'var(--border-main)'};
+                box-shadow: ${isActive ? `0 8px 20px -10px ${t.c2}, 0 0 0 1px ${t.c2}` : 'none'};
+              "
+            >
+              <div class="flex items-center justify-between w-full">
+                <div class="flex items-center -space-x-1.5">
+                  <span class="w-4 h-4 rounded-full ring-2" style="background: linear-gradient(135deg, ${t.c1}, ${t.c2}); --tw-ring-color: ${previewBg};"></span>
+                  <span class="w-3.5 h-3.5 rounded-full ring-2" style="background: ${t.sec}; --tw-ring-color: ${previewBg};"></span>
+                </div>
+                ${
+                  isActive
+                    ? `<span class="w-4 h-4 rounded-full flex items-center justify-center text-white" style="background: ${t.c2};"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`
+                    : ''
+                }
+              </div>
+              <span class="text-xs font-bold leading-none" style="color: ${isDark ? '#F5F0F6' : '#251E24'};">
+                ${escapeHtml(t.label)}
+              </span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function updateModeButtons() {
+        const isDark = state.mode === 'dark';
+        const activeStyle = 'background: linear-gradient(135deg, var(--accent-2), var(--accent-1)); color: #FFFFFF; box-shadow: 0 6px 14px -6px rgba(var(--accent-rgb), 0.5);';
+        const idleStyle = 'background: transparent; color: var(--text-secondary);';
+        el.modeLightBtn.setAttribute('style', isDark ? idleStyle : activeStyle);
+        el.modeDarkBtn.setAttribute('style', isDark ? activeStyle : idleStyle);
+      }
+
+      function updateFxButton() {
+        if (state.fxEnabled) {
+          el.fxToggleBtn.textContent = 'ON';
+          el.fxToggleBtn.setAttribute('style', 'background: linear-gradient(135deg, var(--accent-2), var(--accent-1)); color: #FFFFFF;');
+        } else {
+          el.fxToggleBtn.textContent = 'OFF';
+          el.fxToggleBtn.setAttribute('style', 'background: var(--surface-input); color: var(--text-muted); border: 1px solid var(--border-main);');
+        }
+      }
+
+      function applyAppearance({ mode, accent, fxEnabled } = {}) {
+        if (mode) state.mode = mode === 'dark' ? 'dark' : 'light';
+        if (accent) state.accent = ACCENT_THEMES.some((t) => t.id === accent) ? accent : 'peach';
+        if (typeof fxEnabled === 'boolean') state.fxEnabled = fxEnabled;
+
+        const theme = ACCENT_THEMES.find((t) => t.id === state.accent) || ACCENT_THEMES[0];
+
+        document.documentElement.classList.toggle('dark', state.mode === 'dark');
+        document.documentElement.setAttribute('data-accent', theme.id);
+        document.documentElement.setAttribute('data-fx', state.fxEnabled ? 'on' : 'off');
+
+        if (el.themeColorMeta) {
+          el.themeColorMeta.setAttribute('content', state.mode === 'dark' ? theme.bgD : theme.c2);
+        }
+        if (el.faviconLink) el.faviconLink.setAttribute('href', buildIconDataUrl(theme.c1, theme.c2, 64));
+        if (el.appleTouchIconLink) el.appleTouchIconLink.setAttribute('href', buildIconDataUrl(theme.c1, theme.c2, 180));
+        updateManifest(theme);
+
+        renderThemeSwatches();
+        updateModeButtons();
+        updateFxButton();
+
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, state.mode);
+          localStorage.setItem(STORAGE_KEYS.ACCENT, state.accent);
+          localStorage.setItem(STORAGE_KEYS.FX, state.fxEnabled ? 'on' : 'off');
+        } catch (_) {}
+
+        return theme;
+      }
+
+      function openThemeModal() {
+        renderThemeSwatches();
+        updateModeButtons();
+        updateFxButton();
+        el.themeModal.classList.remove('hidden');
+      }
+
+      function closeThemeModal() {
+        el.themeModal.classList.add('hidden');
+      }
+
+      /* ========== QUEUE STORAGE ========== */
       function loadQueue() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEYS.QUEUE);
+          const raw = localStorage.getItem(STORAGE_KEYS.QUEUE) || localStorage.getItem('cozydrop_saved_queue_v1');
           state.queue = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(state.queue)) state.queue = [];
         } catch (_) {
           state.queue = [];
         }
@@ -685,9 +1800,7 @@
 
       function addToQueue({ url, platform, quality }) {
         const existingIndex = state.queue.findIndex((item) => item.url === url);
-        if (existingIndex !== -1) {
-          state.queue.splice(existingIndex, 1);
-        }
+        if (existingIndex !== -1) state.queue.splice(existingIndex, 1);
         state.queue.unshift({
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           url,
@@ -707,22 +1820,15 @@
         showToast('Removed from queue.', 'info');
       }
 
+      /* ========== UI STATE HELPERS ========== */
       function setActivePlatform(platformKey, wasAutoDetected = false) {
         const normalizedKey = PLATFORMS[platformKey] ? platformKey : 'videolink';
         state.selectedPlatform = normalizedKey;
 
-        const baseInactive =
-          'bg-cream-100 dark:bg-cocoa-700/60 border-cream-300 dark:border-cocoa-600 text-cocoa-600 dark:text-cream-200';
-
         el.platformPills.forEach((btn) => {
-          const key = btn.dataset.platform;
-          btn.className =
-            'platform-pill flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap';
-          if (key === normalizedKey) {
-            btn.className += ` ${PLATFORMS[key].accentBorder} shadow-sm`;
-          } else {
-            btn.className += ` ${baseInactive} hover:border-peach-400`;
-          }
+          const active = btn.dataset.platform === normalizedKey;
+          btn.classList.toggle('theme-pill-active', active);
+          btn.classList.toggle('theme-pill-inactive', !active);
         });
 
         if (wasAutoDetected) {
@@ -740,8 +1846,8 @@
         el.qualityBtns.forEach((btn) => {
           const active = btn.dataset.quality === quality;
           btn.className = active
-            ? 'quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-peach-500 text-white shadow-sm'
-            : 'quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-cream-200/80 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:bg-cream-300 dark:hover:bg-cocoa-600';
+            ? 'quality-btn theme-btn-accent px-3 py-1.5 rounded-xl text-xs font-bold'
+            : 'quality-btn theme-pill-inactive px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95';
         });
 
         const qBadge = document.getElementById('resultQualityBadge');
@@ -769,27 +1875,9 @@
         }
       }
 
-      function applyTheme(mode) {
-        const isDark = mode === 'dark';
-        document.documentElement.classList.toggle('dark', isDark);
+      /* ========== DOWNLOAD & RESULT RENDER ========== */
+      async function triggerRealDownload(mediaUrl, filename, buttonEl) {
         try {
-          localStorage.setItem(STORAGE_KEYS.THEME, mode);
-        } catch (_) {}
-      }
-
-      async function triggerRealDownload(mediaUrl, filename) {
-        try {
-          if (mediaUrl.startsWith('blob:')) {
-            const a = document.createElement('a');
-            a.href = mediaUrl;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast('Download started!', 'success');
-            return;
-          }
-
           showToast('Preparing file download...', 'info');
           const res = await fetch(mediaUrl);
           if (!res.ok) throw new Error('Fetch blocked');
@@ -802,10 +1890,13 @@
           a.click();
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+          spawnSparkleBurst(buttonEl);
           showToast('Saved to your device!', 'success');
         } catch (_) {
-          window.open(mediaUrl, '_blank', 'noopener,noreferrer');
-          showToast('Opened media in a new tab — tap Save/Download there!', 'info');
+          if (isValidUrl(mediaUrl)) {
+            window.open(mediaUrl, '_blank', 'noopener,noreferrer');
+          }
+          showToast('Video opened — tap 3 dots / Download to save!', 'info');
         }
       }
 
@@ -830,16 +1921,16 @@
         state.currentResult = { mediaUrl, originalUrl, platform: pKey, filename, title };
 
         let previewHtml = '';
-        if (mediaUrl) {
+        if (mediaUrl && isValidUrl(mediaUrl)) {
           previewHtml =
             mediaType === 'image'
-              ? `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(title)}" class="w-full max-h-80 object-contain rounded-2xl bg-black/80" />`
-              : `<video src="${escapeHtml(mediaUrl)}" controls playsinline class="w-full max-h-80 rounded-2xl bg-black shadow-inner"></video>`;
-        } else if (embedPreview) {
+              ? `<img src="${safeHref(mediaUrl)}" alt="${escapeHtml(title)}" class="w-full max-h-80 object-contain rounded-2xl bg-black/80" />`
+              : `<video src="${safeHref(mediaUrl)}" controls playsinline preload="metadata" class="w-full max-h-80 rounded-2xl bg-black shadow-inner"></video>`;
+        } else if (embedPreview && isValidUrl(embedPreview.embedUrl)) {
           previewHtml = `
-            <div class="w-full overflow-hidden rounded-2xl bg-black/90 border border-cream-300/40 dark:border-cocoa-700">
+            <div class="w-full overflow-hidden rounded-2xl bg-black/90" style="border: 1px solid var(--border-main);">
               <iframe
-                src="${escapeHtml(embedPreview.embedUrl)}"
+                src="${safeHref(embedPreview.embedUrl)}"
                 class="w-full ${embedPreview.aspectClass} border-0"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowfullscreen
@@ -850,30 +1941,30 @@
           `;
         } else {
           previewHtml = `
-            <div class="w-full py-8 px-4 rounded-2xl bg-white/80 dark:bg-cocoa-800/90 border border-cream-300/80 dark:border-cocoa-700 text-center space-y-2">
-              <div class="w-12 h-12 mx-auto rounded-2xl bg-peach-500/15 text-peach-500 flex items-center justify-center">
+            <div class="w-full py-8 px-4 rounded-2xl text-center space-y-2" style="background: var(--surface-solid); border: 1px solid var(--border-main);">
+              <div class="theme-badge-accent w-12 h-12 mx-auto rounded-2xl flex items-center justify-center">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="6 3 20 12 6 21 6 3"/>
                 </svg>
               </div>
-              <p class="text-sm font-bold text-cocoa-900 dark:text-cream-50 truncate">${escapeHtml(title)}</p>
-              <p class="text-[11px] text-cocoa-400 truncate max-w-md mx-auto">${escapeHtml(originalUrl)}</p>
+              <p class="t-primary text-sm font-bold truncate">${escapeHtml(title)}</p>
+              <p class="t-muted text-[11px] truncate max-w-md mx-auto">${escapeHtml(originalUrl)}</p>
             </div>
           `;
         }
 
         const statusBadge = mediaUrl
-          ? `<span class="text-[11px] font-semibold text-sage-600 dark:text-sage-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sage-500"></span> Ready</span>`
-          : `<span class="text-[11px] font-semibold text-peach-500 dark:text-peach-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-peach-500"></span> Preview Loaded</span>`;
+          ? `<span class="t-ok text-[11px] font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background: var(--ok);"></span> Ready</span>`
+          : `<span class="t-accent text-[11px] font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background: var(--accent-2);"></span> Preview Loaded</span>`;
 
         el.resultBox.innerHTML = `
-          <div class="p-3.5 sm:p-4 rounded-3xl bg-cream-100/90 dark:bg-cocoa-900/80 border border-cream-300 dark:border-cocoa-700 space-y-3.5">
+          <div class="theme-card-soft p-3.5 sm:p-4 rounded-3xl space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 ${badgeClass}">
                   ${escapeHtml(platformLabel)}
                 </span>
-                <span id="resultQualityBadge" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-cocoa-800 text-cocoa-600 dark:text-cream-200 border border-cream-300 dark:border-cocoa-700">
+                <span id="resultQualityBadge" class="theme-badge-soft px-2.5 py-1 rounded-xl text-[11px] font-semibold">
                   ${escapeHtml(qLabel)}
                 </span>
               </div>
@@ -887,9 +1978,9 @@
             <button
               id="resultDownloadBtn"
               type="button"
-              class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-peach-500 via-peach-500 to-peach-400 hover:from-peach-600 hover:to-peach-500 shadow-cozy hover:shadow-cozy-lg transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+              class="theme-btn-accent btn-sheen w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2"
             >
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" x2="12" y1="15" y2="3"/>
@@ -897,23 +1988,23 @@
               <span id="downloadActionLabel">${escapeHtml(downloadLabel)}</span>
             </button>
 
-            <div class="${mediaUrl ? 'hidden' : ''} p-3 rounded-2xl bg-white/80 dark:bg-cocoa-800/80 border border-cream-300/70 dark:border-cocoa-700 text-[11px] text-cocoa-400 dark:text-cocoa-300 flex flex-wrap items-center justify-between gap-2">
+            <div class="${mediaUrl ? 'hidden' : ''} p-3 rounded-2xl text-[11px] t-muted flex flex-wrap items-center justify-between gap-2" style="background: var(--surface-solid); border: 1px solid var(--border-main);">
               <span class="leading-snug">
-                Direct MP4 downloads instantly. For 1-click ${escapeHtml(platformLabel)} saving, connect a backend API in Settings.
+                Server couldn't fetch this clip directly (may be private, asleep, or unsupported). Try Retry or open settings.
               </span>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button
                   id="cardConnectApiBtn"
                   type="button"
-                  class="px-2.5 py-1.5 rounded-xl font-bold text-peach-500 bg-peach-500/10 hover:bg-peach-500/20 transition-colors"
+                  class="theme-badge-accent px-2.5 py-1.5 rounded-xl font-bold transition-transform active:scale-95"
                 >
-                  Connect API
+                  Settings
                 </button>
                 <a
-                  href="${escapeHtml(originalUrl)}"
+                  href="${safeHref(originalUrl)}"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="px-2.5 py-1.5 rounded-xl font-semibold bg-cream-200/80 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:opacity-90 transition-opacity"
+                  class="theme-btn-soft px-2.5 py-1.5 rounded-xl font-semibold"
                 >
                   Open Link
                 </a>
@@ -924,19 +2015,19 @@
 
         el.resultBox.classList.remove('hidden');
 
-        document.getElementById('resultDownloadBtn').addEventListener('click', () => {
+        const dlBtn = document.getElementById('resultDownloadBtn');
+        dlBtn.addEventListener('click', () => {
           if (mediaUrl) {
-            triggerRealDownload(mediaUrl, filename);
+            triggerRealDownload(mediaUrl, filename, dlBtn);
           } else {
-            showToast('Connect a Backend API in Settings for direct social video download, or paste a direct .mp4 URL.', 'warning');
-            openSettingsModal();
+            handleProcessUrl(originalUrl);
           }
         });
 
+        if (mediaUrl) spawnSparkleBurst(dlBtn);
+
         const connectBtn = document.getElementById('cardConnectApiBtn');
-        if (connectBtn) {
-          connectBtn.addEventListener('click', openSettingsModal);
-        }
+        if (connectBtn) connectBtn.addEventListener('click', openSettingsModal);
       }
 
       async function handleProcessUrl(rawUrl) {
@@ -957,7 +2048,7 @@
         if (detected) setActivePlatform(detected, true);
 
         el.resultBox.classList.add('hidden');
-        setLoading(true, `Loading ${PLATFORMS[platform].name}...`, 35);
+        setLoading(true, `Loading ${PLATFORMS[platform].name}...`, 30);
 
         addToQueue({
           url: cleanUrl,
@@ -966,9 +2057,9 @@
         });
 
         if (isDirectMediaUrl(cleanUrl)) {
-          await new Promise((r) => setTimeout(r, 320));
+          await new Promise((r) => setTimeout(r, 260));
           setLoading(true, 'Video ready!', 100);
-          await new Promise((r) => setTimeout(r, 180));
+          await new Promise((r) => setTimeout(r, 150));
           setLoading(false);
 
           const mediaType = getDirectMediaType(cleanUrl);
@@ -979,15 +2070,23 @@
             platform,
             title: `Direct ${mediaType === 'image' ? 'Image' : 'Video'} File`,
             mediaType,
-            filename: `download-video-${state.selectedQuality}-${Date.now()}.${ext}`,
+            filename: `video-${state.selectedQuality}-${Date.now()}.${ext}`,
           });
           showToast('Video ready! Tap Download Video below.', 'success');
           return;
         }
 
         if (state.backendApiUrl) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 65000);
+          const wakeTimer = setTimeout(() => {
+            if (state.isLoading) {
+              setLoading(true, 'Waking up Render server (~20s)...', 58);
+            }
+          }, 4200);
+
           try {
-            setLoading(true, `Fetching ${QUALITY_LABELS[state.selectedQuality]} video...`, 65);
+            setLoading(true, `Fetching ${QUALITY_LABELS[state.selectedQuality]} video...`, 48);
             const response = await fetch(state.backendApiUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -996,11 +2095,25 @@
                 platform,
                 quality: state.selectedQuality,
               }),
+              signal: controller.signal,
             });
 
-            if (!response.ok) throw new Error(`Server returned HTTP ${response.status}`);
+            clearTimeout(timeoutId);
+            clearTimeout(wakeTimer);
+
+            if (!response.ok) {
+              let errText = `Server error (${response.status})`;
+              try {
+                const errJson = await response.json();
+                if (errJson && errJson.error) errText = errJson.error;
+              } catch (_) {}
+              throw new Error(errText);
+            }
+
             const data = await response.json();
-            if (!data || !data.downloadUrl) throw new Error('Backend response missing "downloadUrl".');
+            if (!data || !data.downloadUrl || !isValidUrl(data.downloadUrl)) {
+              throw new Error('Server response missing valid video URL.');
+            }
 
             setLoading(true, 'Video ready!', 100);
             await new Promise((r) => setTimeout(r, 180));
@@ -1013,31 +2126,33 @@
               platform,
               title: data.title || `${PLATFORMS[platform].name} Video`,
               mediaType: data.type || 'video',
-              filename: data.filename || `download-${platform}-${state.selectedQuality}-${Date.now()}.${ext}`,
+              filename: data.filename || `${platform}-${state.selectedQuality}-${Date.now()}.${ext}`,
             });
-            showToast('Video loaded! Tap Download Video below.', 'success');
+            showToast('Video ready! Tap Download Video below.', 'success');
             return;
           } catch (err) {
+            clearTimeout(timeoutId);
+            clearTimeout(wakeTimer);
             setLoading(false);
-            showToast(`Backend error: ${err.message}`, 'error');
+            const msg = err.name === 'AbortError'
+              ? 'Server took too long — please try again.'
+              : err.message || 'Could not fetch video.';
+            showToast(msg, 'error');
+
             const embedPreview = getEmbedPreview(cleanUrl);
             renderVideoResult({
               mediaUrl: null,
               embedPreview,
               originalUrl: cleanUrl,
               platform,
-              title: embedPreview?.title || `${PLATFORMS[platform].name} Clip`,
-              filename: `download-${platform}-${Date.now()}.mp4`,
+              title: embedPreview?.title || `${PLATFORMS[platform].name} Video`,
+              filename: `${platform}-${Date.now()}.mp4`,
             });
             return;
           }
         }
 
-        await new Promise((r) => setTimeout(r, 360));
-        setLoading(true, 'Video preview ready!', 100);
-        await new Promise((r) => setTimeout(r, 160));
         setLoading(false);
-
         const embedPreview = getEmbedPreview(cleanUrl);
         renderVideoResult({
           mediaUrl: null,
@@ -1045,11 +2160,12 @@
           originalUrl: cleanUrl,
           platform,
           title: embedPreview?.title || `${PLATFORMS[platform].name} Video`,
-          filename: `download-${platform}-${Date.now()}.mp4`,
+          filename: `${platform}-${Date.now()}.mp4`,
         });
-        showToast('Video preview loaded below!', 'info');
+        showToast('Preview loaded below!', 'info');
       }
 
+      /* ========== RENDER QUEUE ========== */
       function renderQueue() {
         const filter = el.queueFilter.value;
         const filtered =
@@ -1074,17 +2190,17 @@
           .map((item) => {
             const pInfo = PLATFORMS[item.platform] || PLATFORMS.videolink;
             return `
-              <div class="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-cream-100/80 dark:bg-cocoa-900/60 border border-cream-200 dark:border-cocoa-700/80 hover:border-peach-400/70 transition-all">
+              <div class="theme-card-soft flex items-center justify-between gap-3 p-3.5 rounded-2xl">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 mb-1">
                     <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${pInfo.badgeBg}">
                       ${escapeHtml(pInfo.name)}
                     </span>
-                    <span class="text-[11px] font-medium text-cocoa-400">
+                    <span class="t-muted text-[11px] font-medium">
                       ${escapeHtml(item.quality || 'HD')} · ${formatTimeAgo(item.createdAt)}
                     </span>
                   </div>
-                  <p class="text-xs sm:text-sm font-medium text-cocoa-900 dark:text-cream-100 truncate">
+                  <p class="t-primary text-xs sm:text-sm font-semibold truncate">
                     ${escapeHtml(item.url)}
                   </p>
                 </div>
@@ -1095,7 +2211,7 @@
                     data-action="load"
                     data-id="${escapeHtml(item.id)}"
                     title="Load link"
-                    class="p-2.5 rounded-xl text-cocoa-600 dark:text-cream-200 hover:bg-white dark:hover:bg-cocoa-800 hover:text-peach-500 transition-colors"
+                    class="theme-queue-action t-secondary p-2.5 rounded-xl transition-colors"
                     aria-label="Load link"
                   >
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1109,7 +2225,7 @@
                     data-action="copy"
                     data-id="${escapeHtml(item.id)}"
                     title="Copy link"
-                    class="p-2.5 rounded-xl text-cocoa-600 dark:text-cream-200 hover:bg-white dark:hover:bg-cocoa-800 hover:text-sage-500 transition-colors"
+                    class="theme-queue-action t-secondary p-2.5 rounded-xl transition-colors"
                     aria-label="Copy link"
                   >
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1122,7 +2238,7 @@
                     data-action="delete"
                     data-id="${escapeHtml(item.id)}"
                     title="Remove"
-                    class="p-2.5 rounded-xl text-cocoa-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-500 transition-colors"
+                    class="theme-danger-hover t-muted p-2.5 rounded-xl transition-colors"
                     aria-label="Remove saved link"
                   >
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1136,6 +2252,7 @@
           .join('');
       }
 
+      /* ========== SETTINGS & SERVER PING ========== */
       function openSettingsModal() {
         el.backendUrlInput.value = state.backendApiUrl;
         el.settingsModal.classList.remove('hidden');
@@ -1145,10 +2262,46 @@
         el.settingsModal.classList.add('hidden');
       }
 
-      function updateApiStatusIndicator() {
-        el.apiStatusDot.classList.toggle('hidden', !state.backendApiUrl);
+      function updateApiStatusIndicator(status = 'ready') {
+        const colors = {
+          online: 'bg-emerald-500',
+          waking: 'bg-amber-400 animate-pulse',
+          ready: 'bg-emerald-500',
+        };
+        el.apiStatusDot.className = `absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-2 ${colors[status] || colors.ready}`;
+        el.apiStatusDot.style.setProperty('--tw-ring-color', 'var(--surface-solid)');
+
+        if (el.serverStatusText) {
+          if (status === 'waking') {
+            el.serverStatusText.textContent = 'Waking up Render server...';
+            el.serverStatusText.style.color = 'var(--warn)';
+          } else if (status === 'online') {
+            el.serverStatusText.textContent = 'Server is awake & ready';
+            el.serverStatusText.style.color = 'var(--ok)';
+          } else if (state.backendApiUrl === DEFAULT_BACKEND_API) {
+            el.serverStatusText.textContent = 'Connected to your default Render server';
+            el.serverStatusText.style.color = 'var(--ok)';
+          } else {
+            el.serverStatusText.textContent = 'Using custom endpoint';
+            el.serverStatusText.style.color = 'var(--accent-2)';
+          }
+        }
       }
 
+      function wakeUpServerSilently() {
+        if (!state.backendApiUrl || !isValidUrl(state.backendApiUrl)) return;
+        try {
+          const origin = new URL(state.backendApiUrl).origin;
+          updateApiStatusIndicator('waking');
+          fetch(origin, { method: 'GET' })
+            .then((r) => updateApiStatusIndicator(r.ok ? 'online' : 'ready'))
+            .catch(() => updateApiStatusIndicator('ready'));
+        } catch (_) {
+          updateApiStatusIndicator('ready');
+        }
+      }
+
+      /* ========== EVENT LISTENERS ========== */
       el.platformPills.forEach((btn) => {
         btn.addEventListener('click', () => setActivePlatform(btn.dataset.platform, false));
       });
@@ -1191,7 +2344,8 @@
           removeFromQueue(id);
         } else if (action === 'load') {
           el.urlInput.value = item.url;
-          el.urlInput.dispatchEvent(new Event('input'));
+          el.clearInputBtn.classList.remove('hidden');
+          setActivePlatform(item.platform, false);
           window.scrollTo({ top: 0, behavior: 'smooth' });
           handleProcessUrl(item.url);
         }
@@ -1206,67 +2360,117 @@
         saveQueue();
         renderQueue();
         el.confirmModal.classList.add('hidden');
-        showToast('Cozy Queue cleared.', 'info');
-      });
-
-      el.themeToggleBtn.addEventListener('click', () => {
-        const isDark = document.documentElement.classList.contains('dark');
-        applyTheme(isDark ? 'light' : 'dark');
-        showToast(isDark ? 'Switched to Warm Latte mode' : 'Switched to Midnight Cocoa mode', 'info');
-      });
-
-      el.openSettingsBtn.addEventListener('click', openSettingsModal);
-      el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
-      el.settingsModal.addEventListener('click', (e) => {
-        if (e.target === el.settingsModal) closeSettingsModal();
+        showToast('Queue cleared.', 'info');
       });
       el.confirmModal.addEventListener('click', (e) => {
         if (e.target === el.confirmModal) el.confirmModal.classList.add('hidden');
       });
 
+      // Quick light/dark button
+      el.themeToggleBtn.addEventListener('click', () => {
+        const nextMode = state.mode === 'dark' ? 'light' : 'dark';
+        applyAppearance({ mode: nextMode });
+        showToast(nextMode === 'dark' ? 'Dark mode on' : 'Light mode on', 'info');
+      });
+
+      // Theme Studio modal
+      el.accentToggleBtn.addEventListener('click', openThemeModal);
+      el.closeThemeModalBtn.addEventListener('click', closeThemeModal);
+      el.themeModal.addEventListener('click', (e) => {
+        if (e.target === el.themeModal) closeThemeModal();
+      });
+      el.modeLightBtn.addEventListener('click', () => applyAppearance({ mode: 'light' }));
+      el.modeDarkBtn.addEventListener('click', () => applyAppearance({ mode: 'dark' }));
+      el.themeSwatches.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-accent-choice]');
+        if (!btn) return;
+        const theme = applyAppearance({ accent: btn.dataset.accentChoice });
+        spawnSparkleBurst(btn);
+        showToast(`Theme: ${theme.label}`, 'success');
+      });
+      el.fxToggleBtn.addEventListener('click', () => {
+        applyAppearance({ fxEnabled: !state.fxEnabled });
+        showToast(state.fxEnabled ? 'Animations ON' : 'Animations OFF', 'info');
+      });
+
+      // Settings modal
+      el.openSettingsBtn.addEventListener('click', openSettingsModal);
+      el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) closeSettingsModal();
+      });
+
       el.saveSettingsBtn.addEventListener('click', () => {
-        const apiUrl = el.backendUrlInput.value.trim();
-        if (apiUrl && !isValidUrl(apiUrl)) {
-          showToast('Please enter a valid http:// or https:// endpoint URL.', 'error');
+        const raw = el.backendUrlInput.value.trim();
+        if (!raw) {
+          state.backendApiUrl = DEFAULT_BACKEND_API;
+          try { localStorage.removeItem(STORAGE_KEYS.API); } catch (_) {}
+          wakeUpServerSilently();
+          closeSettingsModal();
+          showToast('Reset to default Render server!', 'success');
           return;
         }
-        state.backendApiUrl = apiUrl;
-        try {
-          localStorage.setItem(STORAGE_KEYS.API, apiUrl);
-        } catch (_) {}
-        updateApiStatusIndicator();
+        const normalized = normalizeApiUrl(raw);
+        if (!normalized || !isValidUrl(normalized)) {
+          showToast('Enter a valid https:// server URL.', 'error');
+          return;
+        }
+        state.backendApiUrl = normalized;
+        try { localStorage.setItem(STORAGE_KEYS.API, normalized); } catch (_) {}
+        wakeUpServerSilently();
         closeSettingsModal();
-        showToast(apiUrl ? 'Backend API connected!' : 'Backend API cleared.', 'success');
+        showToast('Backend API saved!', 'success');
       });
 
       el.disconnectApiBtn.addEventListener('click', () => {
-        el.backendUrlInput.value = '';
-        state.backendApiUrl = '';
-        try {
-          localStorage.removeItem(STORAGE_KEYS.API);
-        } catch (_) {}
-        updateApiStatusIndicator();
+        state.backendApiUrl = DEFAULT_BACKEND_API;
+        el.backendUrlInput.value = DEFAULT_BACKEND_API;
+        try { localStorage.removeItem(STORAGE_KEYS.API); } catch (_) {}
+        wakeUpServerSilently();
         closeSettingsModal();
-        showToast('Backend endpoint reset.', 'info');
+        showToast('Default Render server active!', 'success');
       });
 
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeThemeModal();
+          closeSettingsModal();
+          el.confirmModal.classList.add('hidden');
+        }
+      });
+
+      /* ========== INIT ========== */
       function init() {
         let savedTheme = null;
+        let savedAccent = 'peach';
+        let savedFx = 'on';
+        let savedApi = '';
+
         try {
-          savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
-          state.backendApiUrl = localStorage.getItem(STORAGE_KEYS.API) || '';
+          savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || localStorage.getItem('cozydrop_theme_v1');
+          savedAccent = localStorage.getItem(STORAGE_KEYS.ACCENT) || localStorage.getItem('videodownloader_accent_v1') || 'peach';
+          savedFx = localStorage.getItem(STORAGE_KEYS.FX) || 'on';
+          savedApi = localStorage.getItem(STORAGE_KEYS.API) || localStorage.getItem('cozydrop_backend_api_v1') || '';
         } catch (_) {}
 
-        if (savedTheme) {
-          applyTheme(savedTheme);
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          applyTheme('dark');
-        }
+        const initialMode = savedTheme
+          ? savedTheme
+          : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
 
+        state.backendApiUrl = normalizeApiUrl(savedApi) || DEFAULT_BACKEND_API;
+
+        buildAmbientParticles();
+        applyAppearance({
+          mode: initialMode,
+          accent: savedAccent,
+          fxEnabled: savedFx !== 'off',
+        });
         setActivePlatform('pinterest', false);
         setActiveQuality('1080p');
-        updateApiStatusIndicator();
         loadQueue();
+        wakeUpServerSilently();
       }
 
       init();
