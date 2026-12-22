@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download — Cozy Video Downloader</title>
+
+  <!-- Load Inter Font from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Configuration for Cozy Custom Palette & Dark Mode -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDFB',
+              100: '#FDF8F3',
+              200: '#F7EDE4',
+              300: '#EFE0D3',
+            },
+            cocoa: {
+              900: '#1D1816',
+              800: '#27201D',
+              700: '#352C28',
+              600: '#4A3E38',
+              400: '#8E7D74',
+              300: '#B5A59C',
+            },
+            peach: {
+              400: '#F29C85',
+              500: '#E07A5F',
+              600: '#CC654A',
+            },
+            sage: {
+              400: '#98C5AF',
+              500: '#76A890',
+              600: '#5D8E77',
+            },
+            honey: {
+              400: '#F6CA73',
+              500: '#E8B24D',
+            },
+          },
+          boxShadow: {
+            cozy: '0 10px 30px -10px rgba(92, 61, 46, 0.10)',
+            'cozy-lg': '0 20px 45px -15px rgba(92, 61, 46, 0.16)',
+            'cozy-dark': '0 14px 35px -12px rgba(0, 0, 0, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-float {
+      animation: floatSlow 3.8s ease-in-out infinite;
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(142, 125, 116, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="bg-cream-100 text-cocoa-900 dark:bg-cocoa-900 dark:text-cream-100 font-sans antialiased min-h-screen transition-colors duration-300 selection:bg-peach-500/20 selection:text-peach-600 overflow-x-hidden">
+
+  <!-- Soft Ambient Background Glows -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+    <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-peach-400/15 dark:bg-peach-500/10 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-sage-400/15 dark:bg-sage-500/10 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-honey-400/15 dark:bg-honey-500/5 blur-3xl"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex flex-col min-h-screen">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="flex items-center justify-between gap-2 mb-5 sm:mb-7">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-peach-400 to-peach-500 shadow-cozy flex items-center justify-center text-white animate-float shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            <path d="M12 11v6"/>
+            <path d="m9.5 14.5 2.5 2.5 2.5-2.5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-cocoa-900 dark:text-cream-50 leading-tight">
+            Download
+          </h1>
+          <p class="text-[11px] sm:text-xs text-cocoa-400 dark:text-cocoa-300 truncate">
+            Save Pinterest, Insta &amp; any video link
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="openSettingsBtn"
+          type="button"
+          title="Connect Backend API"
+          class="relative p-2.5 rounded-2xl bg-white/90 dark:bg-cocoa-800 border border-cream-300 dark:border-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:border-peach-400 hover:text-peach-500 transition-all shadow-sm active:scale-95"
+          aria-label="Open Backend Settings"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span id="apiStatusDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sage-500 ring-2 ring-white dark:ring-cocoa-800"></span>
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          title="Toggle Cozy Dark Mode"
+          class="p-2.5 rounded-2xl bg-white/90 dark:bg-cocoa-800 border border-cream-300 dark:border-cocoa-700 text-cocoa-600 dark:text-honey-400 hover:border-peach-400 transition-all shadow-sm active:scale-95"
+          aria-label="Toggle Dark Mode"
+        >
+          <svg id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <svg id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN DOWNLOADER CARD ==================== -->
+    <main class="flex-1 space-y-5">
+      <section class="bg-white/90 dark:bg-cocoa-800/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 border border-cream-300/80 dark:border-cocoa-700 shadow-cozy dark:shadow-cozy-dark">
+
+        <!-- Platform Selector Pills -->
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-cocoa-400 dark:text-cocoa-300">
+              Select Platform
+            </span>
+            <span id="autoDetectBadge" class="text-[11px] font-medium text-peach-500 dark:text-peach-400 opacity-0 transition-opacity duration-200">
+              Auto-detected!
+            </span>
+          </div>
+
+          <div id="platformPills" class="grid grid-cols-3 gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              data-platform="pinterest"
+              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap bg-cream-100 dark:bg-cocoa-700/60 border-cream-300 dark:border-cocoa-600 text-cocoa-600 dark:text-cream-200 hover:border-peach-400"
+            >
+              <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.35-4.23-2.96 0-4.7 2.22-4.7 4.52 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.31-.25 1.04-.29 1.18-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.62-2.28 6.53-5.45 6.53-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z"/>
+              </svg>
+              <span>Pinterest</span>
+            </button>
+
+            <button
+              type="button"
+              data-platform="instagram"
+              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap bg-cream-100 dark:bg-cocoa-700/60 border-cream-300 dark:border-cocoa-600 text-cocoa-600 dark:text-cream-200 hover:border-peach-400"
+            >
+              <svg class="w-3.5 h-3.5 text-pink-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+              </svg>
+              <span>Instagram</span>
+            </button>
+
+            <button
+              type="button"
+              data-platform="videolink"
+              class="platform-pill flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap bg-cream-100 dark:bg-cocoa-700/60 border-cream-300 dark:border-cocoa-600 text-cocoa-600 dark:text-cream-200 hover:border-sage-500"
+            >
+              <svg class="w-3.5 h-3.5 text-sage-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+              <span>Video Link</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Link Input Form -->
+        <form id="downloadForm" class="space-y-3.5">
+          <div class="relative group w-full">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cocoa-400 group-focus-within:text-peach-500 transition-colors">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+            </div>
+
+            <input
+              id="urlInput"
+              type="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste Pinterest, Insta, Reel, Shorts or any video link..."
+              class="w-full pl-10 pr-24 py-4 rounded-2xl bg-cream-100 dark:bg-cocoa-900/80 border-2 border-cream-300 dark:border-cocoa-700 text-xs sm:text-sm text-cocoa-900 dark:text-cream-50 placeholder-cocoa-400 focus:outline-none focus:border-peach-400 dark:focus:border-peach-400 transition-all"
+            />
+
+            <div class="absolute inset-y-0 right-1.5 flex items-center gap-1">
+              <button
+                id="clearInputBtn"
+                type="button"
+                class="hidden p-1.5 rounded-xl text-cocoa-400 hover:text-peach-500 hover:bg-cream-200 dark:hover:bg-cocoa-700 transition-colors"
+                title="Clear link"
+                aria-label="Clear link"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                </svg>
+              </button>
+              <button
+                id="goBtn"
+                type="submit"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide text-white bg-gradient-to-r from-peach-500 to-peach-400 hover:from-peach-600 hover:to-peach-500 shadow-sm transition-all active:scale-95"
+              >
+                GO
+              </button>
+            </div>
+          </div>
+
+          <!-- Quality Options Row -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-medium text-cocoa-400 mr-1">Quality:</span>
+            <button type="button" data-quality="1080p" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-peach-500 text-white shadow-sm">
+              HD 1080p
+            </button>
+            <button type="button" data-quality="720p" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-cream-200/80 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:bg-cream-300 dark:hover:bg-cocoa-600">
+              720p
+            </button>
+            <button type="button" data-quality="audio" class="quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-cream-200/80 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:bg-cream-300 dark:hover:bg-cocoa-600">
+              Audio MP3
+            </button>
+          </div>
+        </form>
+
+        <!-- Cozy Loading Progress Bar -->
+        <div id="loadingBox" class="hidden mt-5 p-4 rounded-2xl bg-cream-100 dark:bg-cocoa-900/70 border border-cream-300 dark:border-cocoa-700 animate-fade-up">
+          <div class="flex items-center justify-between text-xs font-semibold mb-2">
+            <span id="loadingMessage" class="text-cocoa-600 dark:text-cream-200">Loading your video...</span>
+            <span id="loadingPercent" class="text-peach-500">35%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-cream-300 dark:bg-cocoa-700 overflow-hidden">
+            <div id="loadingBar" class="h-full rounded-full bg-gradient-to-r from-peach-400 to-sage-400 transition-all duration-300" style="width: 35%;"></div>
+          </div>
+        </div>
+
+        <!-- Result / Video Preview + Download Button -->
+        <div id="resultBox" class="hidden mt-5 animate-fade-up"></div>
+      </section>
+
+      <!-- ==================== SAVED COZY QUEUE / HISTORY ==================== -->
+      <section class="bg-white/80 dark:bg-cocoa-800/80 backdrop-blur-md rounded-3xl p-5 sm:p-6 border border-cream-300/80 dark:border-cocoa-700 shadow-cozy dark:shadow-cozy-dark">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-base sm:text-lg font-bold text-cocoa-900 dark:text-cream-50">
+              Saved Cozy Queue
+            </h2>
+            <span id="queueCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cream-200 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200">
+              0
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select
+              id="queueFilter"
+              aria-label="Filter saved links"
+              class="text-xs font-semibold px-3 py-2 rounded-xl bg-cream-100 dark:bg-cocoa-900 border border-cream-300 dark:border-cocoa-700 text-cocoa-600 dark:text-cream-200 focus:outline-none focus:border-peach-400"
+            >
+              <option value="all">All Platforms</option>
+              <option value="pinterest">Pinterest</option>
+              <option value="instagram">Instagram</option>
+              <option value="videolink">Video Link</option>
+            </select>
+
+            <button
+              id="clearQueueBtn"
+              type="button"
+              class="hidden text-xs font-semibold px-3 py-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <div id="queueList" class="space-y-2.5"></div>
+
+        <div id="emptyQueueState" class="py-8 text-center">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-cream-200/80 dark:bg-cocoa-700/70 flex items-center justify-center text-cocoa-400">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-cocoa-600 dark:text-cream-200">Your queue is cozy and empty</p>
+          <p class="text-xs text-cocoa-400 mt-1 max-w-xs mx-auto">
+            Paste any video link above to preview, download, or save it here for quick access.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="mt-8 pt-4 text-center text-xs text-cocoa-400">
+      <p>Made with warmth · Respect creators &amp; copyright when saving media.</p>
+    </footer>
+  </div>
+
+  <!-- ==================== BACKEND API SETTINGS MODAL ==================== -->
+  <div
+    id="settingsModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa-900/50 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settingsTitle"
+  >
+    <div class="w-full max-w-md bg-white dark:bg-cocoa-800 rounded-3xl p-6 border border-cream-300 dark:border-cocoa-700 shadow-cozy-lg animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sage-400/20 text-sage-600 dark:text-sage-400 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>
+            </svg>
+          </div>
+          <h3 id="settingsTitle" class="text-lg font-bold text-cocoa-900 dark:text-cream-50">
+            Custom Backend API
+          </h3>
+        </div>
+        <button
+          id="closeSettingsBtn"
+          type="button"
+          class="p-2 rounded-xl text-cocoa-400 hover:text-cocoa-900 dark:hover:text-white hover:bg-cream-100 dark:hover:bg-cocoa-700"
+          aria-label="Close settings"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-cocoa-400 dark:text-cocoa-300 leading-relaxed mb-4">
+        Direct <code class="px-1.5 py-0.5 rounded bg-cream-200 dark:bg-cocoa-700 text-cocoa-800 dark:text-cream-100">.mp4</code> links work immediately in your browser. For Pinterest, Instagram, or social video links, connect a backend resolver API below.
+      </p>
+
+      <div class="space-y-3 mb-5">
+        <label for="backendUrlInput" class="block text-xs font-semibold text-cocoa-600 dark:text-cream-200">
+          Resolver Endpoint URL (POST JSON)
+        </label>
+        <input
+          id="backendUrlInput"
+          type="url"
+          placeholder="e.g. http://localhost:4000/api/resolve"
+          class="w-full px-4 py-3 rounded-2xl bg-cream-100 dark:bg-cocoa-900 border border-cream-300 dark:border-cocoa-700 text-sm focus:outline-none focus:border-peach-400"
+        />
+        <div class="p-3 rounded-2xl bg-cream-100 dark:bg-cocoa-900/70 border border-cream-200 dark:border-cocoa-700 text-[11px] text-cocoa-400 leading-relaxed">
+          <span class="font-semibold text-cocoa-600 dark:text-cream-200 block mb-1">Expected API Contract:</span>
+          Request: <code>POST { url, platform, quality }</code><br/>
+          Response: <code>{ downloadUrl, title, type: "video"|"image" }</code>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button
+          id="disconnectApiBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold text-cocoa-400 hover:text-rose-500 transition-colors"
+        >
+          Reset
+        </button>
+        <button
+          id="saveSettingsBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-peach-500 hover:bg-peach-600 shadow-sm transition-all active:scale-95"
+        >
+          Save Endpoint
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLEAR QUEUE CONFIRMATION MODAL ==================== -->
+  <div
+    id="confirmModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa-900/50 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-xs bg-white dark:bg-cocoa-800 rounded-3xl p-6 border border-cream-300 dark:border-cocoa-700 shadow-cozy-lg text-center animate-fade-up">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-100 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-cocoa-900 dark:text-cream-50 mb-1">Clear Saved Queue?</h3>
+      <p class="text-xs text-cocoa-400 mb-5">All saved links in your Cozy Queue will be removed.</p>
+      <div class="flex items-center justify-center gap-2">
+        <button
+          id="cancelClearBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-cream-200 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:opacity-90"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirmClearBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-rose-500 text-white hover:bg-rose-600"
+        >
+          Yes, Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div
+    id="toastContainer"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[90%] max-w-sm"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        QUEUE: 'cozydrop_saved_queue_v1',
+        THEME: 'cozydrop_theme_v1',
+        API: 'cozydrop_backend_api_v1',
+      };
+
+      const PLATFORMS = {
+        pinterest: {
+          name: 'Pinterest',
+          badgeBg: 'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300',
+          accentBorder: 'border-rose-400 dark:border-rose-400 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300',
+          patterns: [/pinterest\./i, /pin\.it/i, /pinimg\.com/i],
+        },
+        instagram: {
+          name: 'Instagram',
+          badgeBg: 'bg-pink-100 dark:bg-pink-500/20 text-pink-600 dark:text-pink-300',
+          accentBorder: 'border-pink-400 dark:border-pink-400 bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-300',
+          patterns: [/instagram\.com/i, /instagr\.am/i],
+        },
+        videolink: {
+          name: 'Video Link',
+          badgeBg: 'bg-sage-400/20 text-sage-600 dark:text-sage-400',
+          accentBorder: 'border-sage-500 dark:border-sage-400 bg-sage-400/15 text-sage-600 dark:text-sage-400',
+          patterns: [
+            /youtube\.com/i,
+            /youtu\.be/i,
+            /snapchat\.com/i,
+            /tiktok\.com/i,
+            /facebook\.com|fb\.watch/i,
+            /x\.com|twitter\.com/i,
+            /\.(mp4|webm|mov|m4v|ogg|jpg|jpeg|png|webp|gif)(\?.*)?$/i,
+            /^blob:/i,
+          ],
+        },
+      };
+
+      const QUALITY_LABELS = {
+        '1080p': 'HD 1080p',
+        '720p': '720p',
+        audio: 'Audio MP3',
+      };
+
+      const state = {
+        selectedPlatform: 'pinterest',
+        selectedQuality: '1080p',
+        backendApiUrl: '',
+        queue: [],
+        currentResult: null,
+        isLoading: false,
+      };
+
+      const el = {
+        urlInput: document.getElementById('urlInput'),
+        clearInputBtn: document.getElementById('clearInputBtn'),
+        goBtn: document.getElementById('goBtn'),
+        downloadForm: document.getElementById('downloadForm'),
+        platformPills: document.querySelectorAll('.platform-pill'),
+        qualityBtns: document.querySelectorAll('.quality-btn'),
+        autoDetectBadge: document.getElementById('autoDetectBadge'),
+        loadingBox: document.getElementById('loadingBox'),
+        loadingMessage: document.getElementById('loadingMessage'),
+        loadingPercent: document.getElementById('loadingPercent'),
+        loadingBar: document.getElementById('loadingBar'),
+        resultBox: document.getElementById('resultBox'),
+        queueList: document.getElementById('queueList'),
+        queueCount: document.getElementById('queueCount'),
+        queueFilter: document.getElementById('queueFilter'),
+        clearQueueBtn: document.getElementById('clearQueueBtn'),
+        emptyQueueState: document.getElementById('emptyQueueState'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        apiStatusDot: document.getElementById('apiStatusDot'),
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        backendUrlInput: document.getElementById('backendUrlInput'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        disconnectApiBtn: document.getElementById('disconnectApiBtn'),
+        confirmModal: document.getElementById('confirmModal'),
+        cancelClearBtn: document.getElementById('cancelClearBtn'),
+        confirmClearBtn: document.getElementById('confirmClearBtn'),
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type = 'info') {
+        const styles = {
+          success: 'bg-sage-600 text-white',
+          error: 'bg-rose-600 text-white',
+          warning: 'bg-honey-500 text-cocoa-900',
+          info: 'bg-cocoa-900 dark:bg-cream-50 text-cream-50 dark:text-cocoa-900',
+        };
+        const toast = document.createElement('div');
+        toast.className = `px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-cozy-lg animate-fade-up ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 250ms ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 2800);
+      }
+
+      function copyTextToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Link copied!', 'success');
+        } catch (_) {
+          showToast('Could not copy link.', 'error');
+        }
+      }
+
+      function detectPlatform(url) {
+        if (!url) return null;
+        for (const [key, config] of Object.entries(PLATFORMS)) {
+          if (config.patterns.some((rx) => rx.test(url))) return key;
+        }
+        return 'videolink';
+      }
+
+      function isDirectMediaUrl(url) {
+        return /\.(mp4|webm|mov|m4v|ogg|jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url) || /^blob:/i.test(url);
+      }
+
+      function getDirectMediaType(url) {
+        return /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url) ? 'image' : 'video';
+      }
+
+      function isValidUrl(str) {
+        try {
+          const parsed = new URL(str);
+          return ['http:', 'https:', 'blob:'].includes(parsed.protocol);
+        } catch {
+          return false;
+        }
+      }
+
+      function getEmbedPreview(url) {
+        try {
+          const parsed = new URL(url);
+          const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+
+          if (host.includes('youtube.com') || host === 'youtu.be') {
+            let videoId = null;
+            let isShort = false;
+            if (host === 'youtu.be') {
+              videoId = parsed.pathname.slice(1).split('/')[0];
+            } else if (parsed.pathname.startsWith('/shorts/')) {
+              videoId = parsed.pathname.split('/shorts/')[1]?.split('/')[0];
+              isShort = true;
+            } else {
+              videoId = parsed.searchParams.get('v');
+            }
+            if (videoId) {
+              return {
+                embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`,
+                aspectClass: isShort ? 'aspect-[9/16] max-w-[280px] mx-auto' : 'aspect-video',
+                title: isShort ? 'YouTube Shorts Video' : 'YouTube Video',
+              };
+            }
+          }
+
+          if (host.includes('instagram.com')) {
+            const match = parsed.pathname.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+            if (match) {
+              const type = match[1].toLowerCase() === 'reels' ? 'reel' : match[1].toLowerCase();
+              const code = match[2];
+              return {
+                embedUrl: `https://www.instagram.com/${type}/${encodeURIComponent(code)}/embed/`,
+                aspectClass: 'h-[420px]',
+                title: type === 'reel' ? 'Instagram Reel' : 'Instagram Post',
+              };
+            }
+          }
+
+          if (host.includes('pinterest.')) {
+            const match = parsed.pathname.match(/\/pin\/(\d+)/i);
+            if (match) {
+              return {
+                embedUrl: `https://assets.pinterest.com/ext/embed.html?id=${encodeURIComponent(match[1])}`,
+                aspectClass: 'h-[420px]',
+                title: 'Pinterest Video Pin',
+              };
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function formatTimeAgo(timestamp) {
+        const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+        if (diffSec < 60) return 'Just now';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        return new Date(timestamp).toLocaleDateString();
+      }
+
+      function loadQueue() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.QUEUE);
+          state.queue = raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          state.queue = [];
+        }
+        renderQueue();
+      }
+
+      function saveQueue() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(state.queue));
+        } catch (_) {}
+      }
+
+      function addToQueue({ url, platform, quality }) {
+        const existingIndex = state.queue.findIndex((item) => item.url === url);
+        if (existingIndex !== -1) {
+          state.queue.splice(existingIndex, 1);
+        }
+        state.queue.unshift({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          url,
+          platform: PLATFORMS[platform] ? platform : 'videolink',
+          quality: QUALITY_LABELS[quality] || quality,
+          createdAt: Date.now(),
+        });
+        state.queue = state.queue.slice(0, 30);
+        saveQueue();
+        renderQueue();
+      }
+
+      function removeFromQueue(id) {
+        state.queue = state.queue.filter((item) => item.id !== id);
+        saveQueue();
+        renderQueue();
+        showToast('Removed from queue.', 'info');
+      }
+
+      function setActivePlatform(platformKey, wasAutoDetected = false) {
+        const normalizedKey = PLATFORMS[platformKey] ? platformKey : 'videolink';
+        state.selectedPlatform = normalizedKey;
+
+        const baseInactive =
+          'bg-cream-100 dark:bg-cocoa-700/60 border-cream-300 dark:border-cocoa-600 text-cocoa-600 dark:text-cream-200';
+
+        el.platformPills.forEach((btn) => {
+          const key = btn.dataset.platform;
+          btn.className =
+            'platform-pill flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap';
+          if (key === normalizedKey) {
+            btn.className += ` ${PLATFORMS[key].accentBorder} shadow-sm`;
+          } else {
+            btn.className += ` ${baseInactive} hover:border-peach-400`;
+          }
+        });
+
+        if (wasAutoDetected) {
+          el.autoDetectBadge.textContent = `Detected ${PLATFORMS[normalizedKey].name}`;
+          el.autoDetectBadge.classList.remove('opacity-0');
+          clearTimeout(setActivePlatform._timer);
+          setActivePlatform._timer = setTimeout(() => {
+            el.autoDetectBadge.classList.add('opacity-0');
+          }, 2400);
+        }
+      }
+
+      function setActiveQuality(quality) {
+        state.selectedQuality = quality;
+        el.qualityBtns.forEach((btn) => {
+          const active = btn.dataset.quality === quality;
+          btn.className = active
+            ? 'quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-peach-500 text-white shadow-sm'
+            : 'quality-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-cream-200/80 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:bg-cream-300 dark:hover:bg-cocoa-600';
+        });
+
+        const qBadge = document.getElementById('resultQualityBadge');
+        const dlText = document.getElementById('downloadActionLabel');
+        const label = QUALITY_LABELS[quality] || quality;
+        if (qBadge) qBadge.textContent = label;
+        if (dlText) {
+          dlText.textContent = quality === 'audio' ? `Download Audio (${label})` : `Download Video (${label})`;
+        }
+      }
+
+      function setLoading(isLoading, message = 'Loading your video...', percent = 30) {
+        state.isLoading = isLoading;
+        el.goBtn.disabled = isLoading;
+        el.goBtn.classList.toggle('opacity-70', isLoading);
+        el.goBtn.textContent = isLoading ? '...' : 'GO';
+
+        if (isLoading) {
+          el.loadingBox.classList.remove('hidden');
+          el.loadingMessage.textContent = message;
+          el.loadingPercent.textContent = `${percent}%`;
+          el.loadingBar.style.width = `${percent}%`;
+        } else {
+          el.loadingBox.classList.add('hidden');
+        }
+      }
+
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, mode);
+        } catch (_) {}
+      }
+
+      async function triggerRealDownload(mediaUrl, filename) {
+        try {
+          if (mediaUrl.startsWith('blob:')) {
+            const a = document.createElement('a');
+            a.href = mediaUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('Download started!', 'success');
+            return;
+          }
+
+          showToast('Preparing file download...', 'info');
+          const res = await fetch(mediaUrl);
+          if (!res.ok) throw new Error('Fetch blocked');
+          const blob = await res.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = objectUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+          showToast('Saved to your device!', 'success');
+        } catch (_) {
+          window.open(mediaUrl, '_blank', 'noopener,noreferrer');
+          showToast('Opened media in a new tab — tap Save/Download there!', 'info');
+        }
+      }
+
+      function renderVideoResult({
+        mediaUrl = null,
+        embedPreview = null,
+        originalUrl,
+        platform,
+        title,
+        mediaType = 'video',
+        filename,
+      }) {
+        const pKey = PLATFORMS[platform] ? platform : 'videolink';
+        const badgeClass = PLATFORMS[pKey].badgeBg;
+        const platformLabel = PLATFORMS[pKey].name;
+        const qLabel = QUALITY_LABELS[state.selectedQuality] || state.selectedQuality;
+        const downloadLabel =
+          state.selectedQuality === 'audio'
+            ? `Download Audio (${qLabel})`
+            : `Download Video (${qLabel})`;
+
+        state.currentResult = { mediaUrl, originalUrl, platform: pKey, filename, title };
+
+        let previewHtml = '';
+        if (mediaUrl) {
+          previewHtml =
+            mediaType === 'image'
+              ? `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(title)}" class="w-full max-h-80 object-contain rounded-2xl bg-black/80" />`
+              : `<video src="${escapeHtml(mediaUrl)}" controls playsinline class="w-full max-h-80 rounded-2xl bg-black shadow-inner"></video>`;
+        } else if (embedPreview) {
+          previewHtml = `
+            <div class="w-full overflow-hidden rounded-2xl bg-black/90 border border-cream-300/40 dark:border-cocoa-700">
+              <iframe
+                src="${escapeHtml(embedPreview.embedUrl)}"
+                class="w-full ${embedPreview.aspectClass} border-0"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen
+                loading="lazy"
+                title="${escapeHtml(title)}"
+              ></iframe>
+            </div>
+          `;
+        } else {
+          previewHtml = `
+            <div class="w-full py-8 px-4 rounded-2xl bg-white/80 dark:bg-cocoa-800/90 border border-cream-300/80 dark:border-cocoa-700 text-center space-y-2">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-peach-500/15 text-peach-500 flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="6 3 20 12 6 21 6 3"/>
+                </svg>
+              </div>
+              <p class="text-sm font-bold text-cocoa-900 dark:text-cream-50 truncate">${escapeHtml(title)}</p>
+              <p class="text-[11px] text-cocoa-400 truncate max-w-md mx-auto">${escapeHtml(originalUrl)}</p>
+            </div>
+          `;
+        }
+
+        const statusBadge = mediaUrl
+          ? `<span class="text-[11px] font-semibold text-sage-600 dark:text-sage-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sage-500"></span> Ready</span>`
+          : `<span class="text-[11px] font-semibold text-peach-500 dark:text-peach-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-peach-500"></span> Preview Loaded</span>`;
+
+        el.resultBox.innerHTML = `
+          <div class="p-3.5 sm:p-4 rounded-3xl bg-cream-100/90 dark:bg-cocoa-900/80 border border-cream-300 dark:border-cocoa-700 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 ${badgeClass}">
+                  ${escapeHtml(platformLabel)}
+                </span>
+                <span id="resultQualityBadge" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white dark:bg-cocoa-800 text-cocoa-600 dark:text-cream-200 border border-cream-300 dark:border-cocoa-700">
+                  ${escapeHtml(qLabel)}
+                </span>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="overflow-hidden rounded-2xl">
+              ${previewHtml}
+            </div>
+
+            <button
+              id="resultDownloadBtn"
+              type="button"
+              class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-peach-500 via-peach-500 to-peach-400 hover:from-peach-600 hover:to-peach-500 shadow-cozy hover:shadow-cozy-lg transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+              <span id="downloadActionLabel">${escapeHtml(downloadLabel)}</span>
+            </button>
+
+            <div class="${mediaUrl ? 'hidden' : ''} p-3 rounded-2xl bg-white/80 dark:bg-cocoa-800/80 border border-cream-300/70 dark:border-cocoa-700 text-[11px] text-cocoa-400 dark:text-cocoa-300 flex flex-wrap items-center justify-between gap-2">
+              <span class="leading-snug">
+                Direct MP4 downloads instantly. For 1-click ${escapeHtml(platformLabel)} saving, connect a backend API in Settings.
+              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  id="cardConnectApiBtn"
+                  type="button"
+                  class="px-2.5 py-1.5 rounded-xl font-bold text-peach-500 bg-peach-500/10 hover:bg-peach-500/20 transition-colors"
+                >
+                  Connect API
+                </button>
+                <a
+                  href="${escapeHtml(originalUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-2.5 py-1.5 rounded-xl font-semibold bg-cream-200/80 dark:bg-cocoa-700 text-cocoa-600 dark:text-cream-200 hover:opacity-90 transition-opacity"
+                >
+                  Open Link
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        el.resultBox.classList.remove('hidden');
+
+        document.getElementById('resultDownloadBtn').addEventListener('click', () => {
+          if (mediaUrl) {
+            triggerRealDownload(mediaUrl, filename);
+          } else {
+            showToast('Connect a Backend API in Settings for direct social video download, or paste a direct .mp4 URL.', 'warning');
+            openSettingsModal();
+          }
+        });
+
+        const connectBtn = document.getElementById('cardConnectApiBtn');
+        if (connectBtn) {
+          connectBtn.addEventListener('click', openSettingsModal);
+        }
+      }
+
+      async function handleProcessUrl(rawUrl) {
+        const cleanUrl = rawUrl.trim();
+        if (!cleanUrl) {
+          showToast('Please paste a video link first!', 'warning');
+          el.urlInput.focus();
+          return;
+        }
+
+        if (!isValidUrl(cleanUrl)) {
+          showToast('Please enter a valid link starting with https://', 'error');
+          return;
+        }
+
+        const detected = detectPlatform(cleanUrl);
+        const platform = detected || state.selectedPlatform;
+        if (detected) setActivePlatform(detected, true);
+
+        el.resultBox.classList.add('hidden');
+        setLoading(true, `Loading ${PLATFORMS[platform].name}...`, 35);
+
+        addToQueue({
+          url: cleanUrl,
+          platform,
+          quality: state.selectedQuality,
+        });
+
+        if (isDirectMediaUrl(cleanUrl)) {
+          await new Promise((r) => setTimeout(r, 320));
+          setLoading(true, 'Video ready!', 100);
+          await new Promise((r) => setTimeout(r, 180));
+          setLoading(false);
+
+          const mediaType = getDirectMediaType(cleanUrl);
+          const ext = mediaType === 'image' ? 'png' : state.selectedQuality === 'audio' ? 'mp3' : 'mp4';
+          renderVideoResult({
+            mediaUrl: cleanUrl,
+            originalUrl: cleanUrl,
+            platform,
+            title: `Direct ${mediaType === 'image' ? 'Image' : 'Video'} File`,
+            mediaType,
+            filename: `download-video-${state.selectedQuality}-${Date.now()}.${ext}`,
+          });
+          showToast('Video ready! Tap Download Video below.', 'success');
+          return;
+        }
+
+        if (state.backendApiUrl) {
+          try {
+            setLoading(true, `Fetching ${QUALITY_LABELS[state.selectedQuality]} video...`, 65);
+            const response = await fetch(state.backendApiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                url: cleanUrl,
+                platform,
+                quality: state.selectedQuality,
+              }),
+            });
+
+            if (!response.ok) throw new Error(`Server returned HTTP ${response.status}`);
+            const data = await response.json();
+            if (!data || !data.downloadUrl) throw new Error('Backend response missing "downloadUrl".');
+
+            setLoading(true, 'Video ready!', 100);
+            await new Promise((r) => setTimeout(r, 180));
+            setLoading(false);
+
+            const ext = state.selectedQuality === 'audio' ? 'mp3' : 'mp4';
+            renderVideoResult({
+              mediaUrl: data.downloadUrl,
+              originalUrl: cleanUrl,
+              platform,
+              title: data.title || `${PLATFORMS[platform].name} Video`,
+              mediaType: data.type || 'video',
+              filename: data.filename || `download-${platform}-${state.selectedQuality}-${Date.now()}.${ext}`,
+            });
+            showToast('Video loaded! Tap Download Video below.', 'success');
+            return;
+          } catch (err) {
+            setLoading(false);
+            showToast(`Backend error: ${err.message}`, 'error');
+            const embedPreview = getEmbedPreview(cleanUrl);
+            renderVideoResult({
+              mediaUrl: null,
+              embedPreview,
+              originalUrl: cleanUrl,
+              platform,
+              title: embedPreview?.title || `${PLATFORMS[platform].name} Clip`,
+              filename: `download-${platform}-${Date.now()}.mp4`,
+            });
+            return;
+          }
+        }
+
+        await new Promise((r) => setTimeout(r, 360));
+        setLoading(true, 'Video preview ready!', 100);
+        await new Promise((r) => setTimeout(r, 160));
+        setLoading(false);
+
+        const embedPreview = getEmbedPreview(cleanUrl);
+        renderVideoResult({
+          mediaUrl: null,
+          embedPreview,
+          originalUrl: cleanUrl,
+          platform,
+          title: embedPreview?.title || `${PLATFORMS[platform].name} Video`,
+          filename: `download-${platform}-${Date.now()}.mp4`,
+        });
+        showToast('Video preview loaded below!', 'info');
+      }
+
+      function renderQueue() {
+        const filter = el.queueFilter.value;
+        const filtered =
+          filter === 'all'
+            ? state.queue
+            : state.queue.filter((item) => {
+                const normalized = PLATFORMS[item.platform] ? item.platform : 'videolink';
+                return normalized === filter;
+              });
+
+        el.queueCount.textContent = String(state.queue.length);
+        el.clearQueueBtn.classList.toggle('hidden', state.queue.length === 0);
+
+        if (filtered.length === 0) {
+          el.queueList.innerHTML = '';
+          el.emptyQueueState.classList.remove('hidden');
+          return;
+        }
+
+        el.emptyQueueState.classList.add('hidden');
+        el.queueList.innerHTML = filtered
+          .map((item) => {
+            const pInfo = PLATFORMS[item.platform] || PLATFORMS.videolink;
+            return `
+              <div class="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-cream-100/80 dark:bg-cocoa-900/60 border border-cream-200 dark:border-cocoa-700/80 hover:border-peach-400/70 transition-all">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${pInfo.badgeBg}">
+                      ${escapeHtml(pInfo.name)}
+                    </span>
+                    <span class="text-[11px] font-medium text-cocoa-400">
+                      ${escapeHtml(item.quality || 'HD')} · ${formatTimeAgo(item.createdAt)}
+                    </span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-medium text-cocoa-900 dark:text-cream-100 truncate">
+                    ${escapeHtml(item.url)}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-action="load"
+                    data-id="${escapeHtml(item.id)}"
+                    title="Load link"
+                    class="p-2.5 rounded-xl text-cocoa-600 dark:text-cream-200 hover:bg-white dark:hover:bg-cocoa-800 hover:text-peach-500 transition-colors"
+                    aria-label="Load link"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="copy"
+                    data-id="${escapeHtml(item.id)}"
+                    title="Copy link"
+                    class="p-2.5 rounded-xl text-cocoa-600 dark:text-cream-200 hover:bg-white dark:hover:bg-cocoa-800 hover:text-sage-500 transition-colors"
+                    aria-label="Copy link"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-id="${escapeHtml(item.id)}"
+                    title="Remove"
+                    class="p-2.5 rounded-xl text-cocoa-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-500 transition-colors"
+                    aria-label="Remove saved link"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function openSettingsModal() {
+        el.backendUrlInput.value = state.backendApiUrl;
+        el.settingsModal.classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        el.settingsModal.classList.add('hidden');
+      }
+
+      function updateApiStatusIndicator() {
+        el.apiStatusDot.classList.toggle('hidden', !state.backendApiUrl);
+      }
+
+      el.platformPills.forEach((btn) => {
+        btn.addEventListener('click', () => setActivePlatform(btn.dataset.platform, false));
+      });
+
+      el.qualityBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setActiveQuality(btn.dataset.quality));
+      });
+
+      el.urlInput.addEventListener('input', () => {
+        const val = el.urlInput.value.trim();
+        el.clearInputBtn.classList.toggle('hidden', val.length === 0);
+        const detected = detectPlatform(val);
+        if (detected && detected !== state.selectedPlatform) {
+          setActivePlatform(detected, true);
+        }
+      });
+
+      el.clearInputBtn.addEventListener('click', () => {
+        el.urlInput.value = '';
+        el.clearInputBtn.classList.add('hidden');
+        el.urlInput.focus();
+      });
+
+      el.downloadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.isLoading) return;
+        handleProcessUrl(el.urlInput.value);
+      });
+
+      el.queueList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        const item = state.queue.find((q) => q.id === id);
+        if (!item) return;
+
+        if (action === 'copy') {
+          copyTextToClipboard(item.url);
+        } else if (action === 'delete') {
+          removeFromQueue(id);
+        } else if (action === 'load') {
+          el.urlInput.value = item.url;
+          el.urlInput.dispatchEvent(new Event('input'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          handleProcessUrl(item.url);
+        }
+      });
+
+      el.queueFilter.addEventListener('change', renderQueue);
+
+      el.clearQueueBtn.addEventListener('click', () => el.confirmModal.classList.remove('hidden'));
+      el.cancelClearBtn.addEventListener('click', () => el.confirmModal.classList.add('hidden'));
+      el.confirmClearBtn.addEventListener('click', () => {
+        state.queue = [];
+        saveQueue();
+        renderQueue();
+        el.confirmModal.classList.add('hidden');
+        showToast('Cozy Queue cleared.', 'info');
+      });
+
+      el.themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+        showToast(isDark ? 'Switched to Warm Latte mode' : 'Switched to Midnight Cocoa mode', 'info');
+      });
+
+      el.openSettingsBtn.addEventListener('click', openSettingsModal);
+      el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) closeSettingsModal();
+      });
+      el.confirmModal.addEventListener('click', (e) => {
+        if (e.target === el.confirmModal) el.confirmModal.classList.add('hidden');
+      });
+
+      el.saveSettingsBtn.addEventListener('click', () => {
+        const apiUrl = el.backendUrlInput.value.trim();
+        if (apiUrl && !isValidUrl(apiUrl)) {
+          showToast('Please enter a valid http:// or https:// endpoint URL.', 'error');
+          return;
+        }
+        state.backendApiUrl = apiUrl;
+        try {
+          localStorage.setItem(STORAGE_KEYS.API, apiUrl);
+        } catch (_) {}
+        updateApiStatusIndicator();
+        closeSettingsModal();
+        showToast(apiUrl ? 'Backend API connected!' : 'Backend API cleared.', 'success');
+      });
+
+      el.disconnectApiBtn.addEventListener('click', () => {
+        el.backendUrlInput.value = '';
+        state.backendApiUrl = '';
+        try {
+          localStorage.removeItem(STORAGE_KEYS.API);
+        } catch (_) {}
+        updateApiStatusIndicator();
+        closeSettingsModal();
+        showToast('Backend endpoint reset.', 'info');
+      });
+
+      function init() {
+        let savedTheme = null;
+        try {
+          savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+          state.backendApiUrl = localStorage.getItem(STORAGE_KEYS.API) || '';
+        } catch (_) {}
+
+        if (savedTheme) {
+          applyTheme(savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          applyTheme('dark');
+        }
+
+        setActivePlatform('pinterest', false);
+        setActiveQuality('1080p');
+        updateApiStatusIndicator();
+        loadQueue();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
